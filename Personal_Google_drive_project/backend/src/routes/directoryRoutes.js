@@ -7,13 +7,13 @@ import { DIRECTORIES_DB_PATH, FILES_DB_PATH, STORAGE_DIR_PATH } from '../config/
 const DirectoryRouter = express.Router()
 
 // create directory 
-DirectoryRouter.post('/:dirName', async (req, res) => {
-    const { dirName } = req.params;
-    const parentDirID = req.headers.parentdirid || directoriesData[0].id;
+DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
+    const name = req.headers.dirname;
+    const parentDirID = req.params.dirID || directoriesData[0].id;
     const id = crypto.randomUUID();
     const neWDir = {
         id,
-        dirName,
+        name,
         parentDirID,
         files: [],
         directories: []
@@ -23,9 +23,9 @@ DirectoryRouter.post('/:dirName', async (req, res) => {
     directoriesData.push(neWDir)
     try {
         await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
-        res.status(200).json({ message: 'Folder created successfully.' })
+        return res.status(200).json({ message: 'Folder created successfully.' })
     } catch (err) {
-        res.status(500).json({ error: err.message })
+        next(err)
     }
 })
 
@@ -39,7 +39,7 @@ DirectoryRouter.get('{/:id}', async (req, res) => {
         dirData = { ...directoriesData.find((dir) => dir.id === id) };
     }
     if (Object.keys(dirData).length === 0) {
-        res.status(404).json({ message: 'folder not found.' })
+        return res.status(404).json({ message: 'folder not found.' })
     } else {
         dirData.files = dirData.files.map((fileId) => {
             return filesData.find(file => file.id === fileId)
@@ -49,48 +49,47 @@ DirectoryRouter.get('{/:id}', async (req, res) => {
             if (!dir) {
                 return;
             } else {
-                const { id, dirName } = dir;
-                return { id, dirName }
+                const { id, name } = dir;
+                return { id, name }
             }
         })
-        res.status(200).json(dirData);
+        return res.status(200).json(dirData);
     }
 })
 
 // update directory 
-DirectoryRouter.patch('/:dirID', async (req, res) => {
-    const { dirID } = req.params;
-    const { newName } = req.query;
+DirectoryRouter.patch('/:dirID', async (req, res, next) => {
+    const dirID = req.params.dirID;
+    const {newDirName: newName} = req.body;
     const dirData = directoriesData.find(dir => dir.id === dirID);
-    dirData.dirName = newName;
+    if (!dirData) return res.status(404).json({ message: 'Directory not found' })
+
+    dirData.name = newName;
     try {
         await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
-        res.status(200).json({ message: 'Folder renamed successfully.' })
+        return res.status(200).json({ message: 'Folder renamed successfully.' })
     } catch (err) {
-        res.status(500).json({ error: err.message })
+        next(err)
     }
 })
 
 // delete directory 
-DirectoryRouter.delete('/:dirID', async (req, res) => {
+DirectoryRouter.delete('/:dirID', async (req, res, next) => {
     const { dirID } = req.params;
     const dirData = directoriesData.find(dir => dir.id === dirID);
 
     if (!dirData) {
-        return res.status(404).json('Directory not found');
+        return res.status(404).json({ message: 'Directory not found' });
     }
 
     await removeChildItems(dirData);
 
-    // console.log(directoriesData)
-    // console.log(filesData)
-
     try {
         await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
         await writeFile(`${FILES_DB_PATH}`, JSON.stringify(filesData))
-        res.status(200).json({ message: 'Folder deleted successfully.' })
+        return res.status(200).json({ message: 'Folder deleted successfully.' })
     } catch (err) {
-        res.status(500).json({ error: err.message })
+        next(err)
     }
 })
 
@@ -114,12 +113,12 @@ async function removeChildItems(dirData) {
     const parentDirID = dirData.parentDirID;
     const parentDir = directoriesData.find(dir => dir.id === parentDirID);
     const currentDirIndex = directoriesData.findIndex(dir => dir.id === dirData.id);
-    
+
     // REMOVING CURRENT DIR ENTRY FROM ITS PARENT DIR
     if (parentDir) {
         parentDir.directories = parentDir.directories.filter(dirID => dirID !== dirData.id)
     }
-    
+
     // REMOVING CURRENT DIR ENTRY FROM DIRS DB
     if (currentDirIndex !== -1) {
         directoriesData.splice(currentDirIndex, 1);

@@ -9,6 +9,7 @@
         "nodemon": "^3.1.14"
     },
     "scripts": {
-        "dev": "node --watch src/server.js"
+        "dev": "node --watch src/server.js",
+        "debug": "node --inspect src/server.js"
     }
 }

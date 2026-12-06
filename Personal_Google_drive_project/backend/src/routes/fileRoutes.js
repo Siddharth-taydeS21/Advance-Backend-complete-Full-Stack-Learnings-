@@ -10,18 +10,17 @@ import { STORAGE_DIR_PATH, FILES_DB_PATH, DIRECTORIES_DB_PATH } from '../config/
 const filesRouter = express.Router();
 
 // Create Feature
-filesRouter.post('/:filename', async (req, res) => {
+filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     // adding the file in storage dir
-    const { filename } = req.params;
-    const parentDirId = req.headers.parentdirid || directoriesData[0].id;
+    const filename = req.headers.filename;
+    const parentDirId = req.params.parentdirid || directoriesData[0].id;
     const fileExtension = path.extname(filename)
     const id = crypto.randomUUID();
     const newFilename = `${id}${fileExtension}`
-    // console.log(newFilename);
     const writable = createWriteStream(`${STORAGE_DIR_PATH}/${newFilename}`);
 
     // making the file entry in filesDB.json
-    filesData.push({ id, filename, extension_name: fileExtension, parentDirId })
+    filesData.push({ id, name : filename, extension_name: fileExtension, parentDirId })
 
     // making the file entry in directoriesDB.json
     directoriesData.find(dir => dir.id === parentDirId).files.push(id);
@@ -33,12 +32,12 @@ filesRouter.post('/:filename', async (req, res) => {
     req.pipe(writable);
 
     writable.on('finish', async () => {
-        res.status(200).json({ message: 'File uploaded successfully!' });
         try {
             await writeFile(`${FILES_DB_PATH}`, JSON.stringify(filesData))
             await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
+            return res.status(201).json({ message: 'File uploaded successfully!' });
         } catch (err) {
-            res.status(500).json({ error: err.message });
+            next(err)
         }
     });
 
@@ -48,55 +47,57 @@ filesRouter.post('/:filename', async (req, res) => {
 })
 
 // Read Feature
-filesRouter.get('/:id', async (req, res) => { 
-    const { id } = req.params;
+filesRouter.get('/:id', async (req, res, next) => {
+    const id = req.params.id;
     const filedata = filesData.find((file) => file.id === id);
-
-    if(!filedata){
-        return res.status(404).json({ error: 'File or resource not found' })
-    }
+    if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
     if (req.query.action === 'download') {
-        res.attachment(filedata.filename)
+        res.attachment(filedata.name)
     }
     try {
         const filePath = `${STORAGE_DIR_PATH}/${filedata.id}${filedata.extension_name}`
-        res.sendFile(filePath, (err) => {
+        return res.sendFile(filePath, (err) => {
             if (err && !res.headersSent) {
-                res.status(err.statusCode || 500).json({error: err.message})
+                return res.status(err.statusCode || 500).json({ error: err.message })
             }
         });
     } catch (error) {
-        res.status(500).json({ error: error.message })
+        next(err)
     }
 })
 
 // Update Feature
 // send a query - url?newName='value'
 filesRouter.patch('/:id', async (req, res) => {
-    const { id } = req.params;
+    // we are sending fileid in req.params and new filename in req.body;
+    const id = req.params.id;
     const filedata = filesData.find((file) => file.id === id);
-    // res.send({filedata, id})
-    // console.log(id)
-    // console.log(filedata)
+    if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
-    filedata.filename = req.query.newName;
     const oldFileName = `${id}${filedata.extension_name}`
-    filedata.extension_name = path.extname(req.query.newName)
+    const newFileExtension_name = path.extname(req.body.newFilename);
+    if (!newFileExtension_name) {
+        return res.status(400).json({ error: 'Invalid file extension' })
+    }
+    filedata.name = req.body.newFilename;
+    filedata.extension_name = newFileExtension_name;
     const newFileName = `${id}${filedata.extension_name}`
     try {
         await rename(`${STORAGE_DIR_PATH}/${oldFileName}`, `${STORAGE_DIR_PATH}/${newFileName}`)
         await writeFile(`${FILES_DB_PATH}`, JSON.stringify(filesData))
+        return res.status(200).json({ message: 'File renamed successfully' });
     } catch (err) {
-        res.status(500).json({ error: 'Something went wrong while updating the data in filesDB' });
+        next(err)
     }
-    res.status(200).json({ message: 'File renamed successfully' });
 })
 
 // Delete feature
-filesRouter.delete('/:id', async (req, res) => {
-    const { id } = req.params;
+filesRouter.delete('/:id', async (req, res, next) => {
+    const id = req.params.id;
     const filedata = filesData.find((file) => file.id === id);
+    if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
+
     const parentId = filedata.parentDirId;
     try {
         await rm(`${STORAGE_DIR_PATH}/${filedata.id}${filedata.extension_name}`);
@@ -106,9 +107,9 @@ filesRouter.delete('/:id', async (req, res) => {
         const newDirData = directoriesData.find(dir => dir.id === parentId);
         newDirData.files = newDirData.files.filter(fileid => fileid !== id);
         await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
-        res.status(200).json({ message: 'File deleted successfully' })
+        return res.status(200).json({ message: 'File deleted successfully' })
     } catch (error) {
-        res.status(404).json({ message: error.message })
+        next(err)
     }
 })
 

@@ -200,4 +200,48 @@ file upload functionality in nested Directory -
 - Implement caching for frequently requested data to improve performance and reduce server load:
   - Use HTTP caching headers like `Cache-Control` and `ETag`.
 
+## Lecture 28 - Error Handling in Express - 
 
+- Added global error handler middleware at the start of our backend application's entry point to handle server-specific errors and to give proper response status codes and error messages to the client 
+- Added validation checks for important variables in files and directory routes. If there will be any error, then sending the error and message with the proper error status code and error message to the client. 
+
+## Lecture 29. 30 - File uploads using muter, upload progress - 
+
+- added the basic setup of multer in isolated directories to check how they work under the hood. 
+- Learned about how to configure `multer.diskStorage`, how to configure the upload `upload middleware`, and in our project.
+- Learned about How to handle uploaded file inputs using the `upload.single` and `upload.fields` methods
+- Getting the file data from the client in `multipart form data` format because `multer` only supports that. 
+- Doing some basic manipulation on form data, adding some headers and extra keys-value pairs to it, and sending it using XHR requests to the server.
+- XHR requests give us the ability to inspect the file size and the uploaded file-chunk size using some events like `progress`. With the help of that, we can show the upload progress on the UI. 
+- Successfully integrated XHR (for get requests) on the client and Multer middleware on the backend. 
+
+## Lecture 31 - Adding user registration functionality on the server 
+
+### Post route for user registration - 
+- created register form on `/register` route on client side, which gives all form filed's data on form submission.
+- added buttons for register and login on main page.
+- made a separate `userRoutes.js` file for user register and login operations.
+- in the register form; getting `email`, `username`, `password`, from the client.
+- made a separate `usersDB.json` file for all users metadata.
+- first made dummy user schema  - `username`, `userID`, `email`, `password`, `roo_dir_id`;
+- added a `userID` filed in `dirsDB.json` schema to know, which user owns which directory.
+- made an object with username, email, password, added used_id and roo_dir_id programmatically using `crypto.randomUUID` utility.
+- added the user meta data object in `usersDB.json`
+- made a new directory metadata object with user's root dir id, user_id, name = `root-{use-email}`, files, child-dirs.
+
+### Validation for user with same email - 
+- before preparing user and directory metadata, checking if the a user with this email exists in the users DB or not; if yes returning error; else continuing the flow 
+- setting success and error messages on the UI, on successful and failed registration.
+
+## Lecture 32 - new UI for VFS project
+### Features in new UI - 
+- showing current directory name as header
+- creating folder on button: in header there is a button for creating new folders; on click generating a popup for "create new folder" with `save` and `cancel` buttons and an input filed for folder name.
+- uploading file on button; in header there is a button for uploading files in a certain folder; on click, classic file select window - then on upload done the file will be shown as list item in menu.
+- when files are uploading the progress bar of uploaded file will be shown in list item. on upload complete the progress bar will be removed from the UI after a delay of 1 second.
+- list item should be previewed on list item click
+- download, rename, delete button are shown in mini context menu; there are a 3 dot icon for that context menu appearance.
+- on `rename` button click, popup will appear with a input for new file/folder name, with `save` and `cancel` buttons.
+- rename popup model hides on `esc` button and folder and files should be created on enter press with default name in input.
+- implemented multiple file uploads with progress bar 
+- when user wants to make a new folder and he types a name for it, and he presses the esc button, the change will persist and will be shown on next rename window popup, same with rename button. 
