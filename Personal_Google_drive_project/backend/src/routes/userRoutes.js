@@ -7,9 +7,9 @@ import { writeFile } from 'node:fs/promises';
 const userRouter = express.Router();
 
 // create user
-userRouter.post('/', async (req, res, next) => {
+userRouter.post('/register', async (req, res, next) => {
     // we can do input validation here
-    const {email, password, username} = req.body;
+    const {email, password, name} = req.body;
 
     // validation is left
 
@@ -18,7 +18,7 @@ userRouter.post('/', async (req, res, next) => {
 
     usersData.push({
         userID,
-        username,
+        username: name,
         email,
         password,
         rootDirID,
@@ -42,4 +42,19 @@ userRouter.post('/', async (req, res, next) => {
     }
 })
 
+userRouter.post('/login', async (req, res, next) => {
+    const {password, email} = req.body;
+    const user = usersData.find((user) => user.email === email);
+
+    if (!user || user.password !== password) {
+        return res.status(404).json({error: 'Invalid credentials'})
+    }
+
+    return res.cookie('uId', user.userID, {
+        httpOnly: true,
+        secure: true, 
+        sameSite: 'none',
+        maxAge: 1000 * 60 * 60 * 24,
+    }).status(200).json({message: 'User loggedIn'})
+})
 export default userRouter

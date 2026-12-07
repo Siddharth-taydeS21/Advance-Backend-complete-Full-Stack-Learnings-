@@ -1,11 +1,17 @@
 import express from 'express';
 import cors from 'cors'
+import cookieParser from 'cookie-parser'
 import DirectoryRouter from './routes/directoryRoutes.js';
 import filesRouter from './routes/fileRoutes.js';
 import userRouter from './routes/userRoutes.js';
+import checkAuth from './middlewares/auth.js';
 
 const app = express();
-app.use(cors())
+app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true,
+}))
+app.use(cookieParser())
 app.use(express.json())
 
 app.use((err, req, res, next) => {
@@ -14,8 +20,8 @@ app.use((err, req, res, next) => {
     })
 })
 
-app.use('/directory', DirectoryRouter)
-app.use('/file', filesRouter)
+app.use('/directory', checkAuth, DirectoryRouter)
+app.use('/file', checkAuth, filesRouter)
 app.use('/user', userRouter)
 
 app.listen(4000, () => {

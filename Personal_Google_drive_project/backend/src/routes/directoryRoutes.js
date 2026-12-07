@@ -1,5 +1,6 @@
 import express from 'express';
 import { rm, writeFile } from 'node:fs/promises';
+
 import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
 import filesData from '../../data/filesDB.json' with {type: 'json'};
 import { DIRECTORIES_DB_PATH, FILES_DB_PATH, STORAGE_DIR_PATH } from '../config/path.js';
@@ -31,6 +32,7 @@ DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
 
 // read directory 
 DirectoryRouter.get('{/:id}', async (req, res) => {
+    // console.log('cookies: ', req.cookies)
     const { id } = req.params;
     let dirData = {};
     if (!id) {
@@ -70,7 +72,7 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
         return res.status(200).json({ message: 'Folder renamed successfully.' })
     } catch (err) {
         next(err)
-    }
+    } 
 })
 
 // delete directory 

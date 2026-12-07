@@ -284,3 +284,17 @@ file upload functionality in nested Directory -
   })
   ``` 
 - Learned about How to access cookies sent from the client in the request object using a package called `cookie-parser`. 
+
+## Lecture 36 - 
+### Implemented very basic `security less` user login functionality - 
+
+**Implementation: -**
+- The client will be on the `user/login` route to send his login credentials, such as username, email, and password. 
+- Extracting the credentials, such as username and password, from `request.body` sent by the client; 
+- finding the user in usersData using username or password then added validation check for both;
+- if the user found successfully using his password or user ID sending its `used id` with a cookie in request, setting the userID using `res.cookie`;
+- Did all configurations for cross-origin cookie sharing, such as `credentials: include` in every fetch request from the client, and `Access-Control-Allow-Origin: '**frontend'`, `Access-Control-Allow-Credentials: true` and sending cookies from the server with strict credentials such as `httponly`, `Secure`, `SameSite=None`, and `Max-Age`. 
+- Client will send that received cookie from the server with every next request. 
+- Implemented a global authentication middleware for checking the user ID cookie from every client request. If the user ID cookie is not present in the client request, send a `401 Unauthorized` response. 
+- If the client gets a `401 Unauthorized` status code in the front-end, then he will be redirected to the login page. 
+- With the help of the `credentials: 'include'` field from every request from the frontend, the client will send It's a user ID authentication key for accessing any directory or file resource on the server. If the user ID authentication key is not present in the request object from the client, then he will see an obvious 401 Unauthorized error and will be redirected to the login page. 

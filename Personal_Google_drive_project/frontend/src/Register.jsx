@@ -6,8 +6,8 @@ const Register = () => {
   const BASE_URL = "http://localhost:4000";
 
   const [formData, setFormData] = useState({
-    name: "Anurag Singh",
-    email: "anurag@gmail.com",
+    name: "siddharth",
+    email: "sidd@gmail.com",
     password: "abcd",
   });
 
@@ -39,7 +39,7 @@ const Register = () => {
     setIsSuccess(false); // reset success if any
 
     try {
-      const response = await fetch(`${BASE_URL}/user`, {
+      const response = await fetch(`${BASE_URL}/user/register`, {
         method: "POST",
         body: JSON.stringify(formData),
         headers: {
@@ -47,7 +47,8 @@ const Register = () => {
         },
       });
 
-      const data = await response.json();
+      const data = await response.text();
+      console.log(data)
 
       if (data.error) {
         // Show error below the email field (e.g., "Email already exists")
