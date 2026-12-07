@@ -245,3 +245,42 @@ file upload functionality in nested Directory -
 - rename popup model hides on `esc` button and folder and files should be created on enter press with default name in input.
 - implemented multiple file uploads with progress bar 
 - when user wants to make a new folder and he types a name for it, and he presses the esc button, the change will persist and will be shown on next rename window popup, same with rename button. 
+
+## Lecture 33 - Cookies in browser
+
+- Learned about how to set cookies in a browser using `document.cookies` setter and getter functions. 
+- Learned about how to set cookies in a browser with their expiry times using `maxAge` and `expires` fields followed by a semicolon after that cookie.  
+- Learned about how to delete cookies using `maxAge` and `expires` fields. For deleting those cookies, we just need to set the `maxAge` or `expiry` field values to 0. 
+- Learned about an important distinction: when we set both `maxAge` and `expires` fields in a single cookie, the `maxAge` field has more priority. The expiry value, we set to the `maxAge` field, will be applied to that cookie as expiry time. 
+- Learned about how to set cookies on a specific path using the `path` field. The path value we set on the `path` field after a cookie, it means that cookie will only be shown in that particular path, and it will be accessible only in that particular path. 
+
+## Lecture 34 - How to set Cookies from Server
+
+- Learned about how to set `cookies` from the server in the backend. 
+- Learned about how to access cookies sent from the client to the server in the backend. 
+- The server can set httponly cookies on the client.
+- Servers can receive HTTP-only cookies and normal cookies sent from the client 
+- When we are setting cookies in response from the server, and when the client is on a different origin, An extra cookie name, `SameSite=none`, and an attribute called `secure` should be present at the end of the cookies declaration.
+- When we are setting cookies in response from the server, the server should set response headers like `Access-Control-Allow-Credentials` to `true` and `Access-Control-Allow-Origin` to be the origin of the front-end. 
+- Learned about how to set multiple cookies from the server using an array of strings syntax in JavaScript.
+  #### Syntax - 
+  ```
+  res.set({
+    'Set-Cookie': [
+      "cookie1=value; SameSite=none; secure",
+      "cookie2=value; SameSite=none; secure",
+      "cookie3=value; SameSite=none; secure",
+    ]
+  })
+  ```  
+
+- Learned about how to set cookies on the server using a built-in utility called `res.cookies`. 
+- #### Syntax - 
+  ```
+  res.cookies("cookie-name", "cookie-value", options object:{
+    same-site: 'none', 
+    secure: true, 
+    max-age: milliseconds,
+  })
+  ``` 
+- Learned about How to access cookies sent from the client in the request object using a package called `cookie-parser`. 
