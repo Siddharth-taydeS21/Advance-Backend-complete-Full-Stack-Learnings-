@@ -14,6 +14,9 @@ function DirectoryView() {
   // Displayed directory name
   const [directoryName, setDirectoryName] = useState("My Drive");
 
+  // Error state
+  const [errorMessage, setErrorMessage] = useState("");
+
   // Lists of items
   const [directoriesList, setDirectoriesList] = useState([]);
   const [filesList, setFilesList] = useState([]);
@@ -39,32 +42,54 @@ function DirectoryView() {
   const [contextMenuPos, setContextMenuPos] = useState({ x: 0, y: 0 });
 
   /**
+   * Utility: handle fetch errors
+   */
+  async function handleFetchErrors(response) {
+    if (!response.ok) {
+      let errMsg = `Request failed with status ${response.status}`;
+      try {
+        const data = await response.json();
+        if (data.error) errMsg = data.error;
+      } catch (_) {
+        // If JSON parsing fails, default errMsg stays
+      }
+      throw new Error(errMsg);
+    }
+    return response;
+  }
+
+  /**
    * Fetch directory contents // ✅ understood this
    */
   async function getDirectoryItems() {
-    const response = await fetch(`${BASE_URL}/directory/${dirId || ""}`, { 
-      method: 'GET', 
-      credentials: 'include',
-     });
-    const data = await response.json();
+    setErrorMessage("");
+    try {
+      const response = await fetch(`${BASE_URL}/directory/${dirId || ""}`, {
+        method: 'GET',
+        credentials: 'include',
+      });
 
-    if (response.status === 401) {
-      navigate('/login');
-      return;
+      if (response.status === 401) {
+        navigate('/login');
+        return;
+      }
+
+      await handleFetchErrors(response);
+      const data = await response.json();
+
+      // Set directory name
+      if (data.name) {
+        setDirectoryName(dirId ? data.name : "My Drive");
+      } else {
+        setDirectoryName("My Drive");
+      }
+
+      // Reverse the directories and files so new items are on top
+      setDirectoriesList([...data.directories].reverse());
+      setFilesList([...data.files].reverse());
+    } catch (error) {
+      setErrorMessage(error.message);
     }
-
-    // Set directory name
-    if (data.name) {
-      setDirectoryName(dirId ? data.name : "My Drive");
-    } else {
-      setDirectoryName("My Drive");
-    }
-
-    // Reverse the directories and files so new items are on top
-    const reversedDirs = [...data.directories].reverse();
-    const reversedFiles = [...data.files].reverse();
-    setDirectoriesList(reversedDirs);
-    setFilesList(reversedFiles);
   }
 
   // ✅ understood this
@@ -241,37 +266,55 @@ function DirectoryView() {
    * Delete a file/directory // ✅ understood this
    */
   async function handleDeleteFile(id) {
-    await fetch(`${BASE_URL}/file/${id}`, {
-      method: "DELETE",
-      credentials: 'include',
-    });
-    getDirectoryItems();
+    setErrorMessage("");
+    try {
+      const response = await fetch(`${BASE_URL}/file/${id}`, {
+        method: "DELETE",
+        credentials: 'include',
+      });
+      await handleFetchErrors(response);
+      getDirectoryItems();
+    } catch (error) {
+      setErrorMessage(error.message);
+    }
   }
 
   // ✅ understood this
   async function handleDeleteDirectory(id) {
-    await fetch(`${BASE_URL}/directory/${id}`, {
-      method: "DELETE",
-      credentials: 'include',
-    });
-    getDirectoryItems();
+    setErrorMessage('');
+    try {
+      const response = await fetch(`${BASE_URL}/directory/${id}`, {
+        method: "DELETE",
+        credentials: 'include',
+      });
+      await handleFetchErrors(response);
+      getDirectoryItems();
+    } catch (error) {
+      setErrorMessage(error.message);
+    }
   }
 
   /**
    * Create a directory // ✅ understood this
    */
   async function handleCreateDirectory(e) {
+    setErrorMessage('');
     e.preventDefault();
-    await fetch(`${BASE_URL}/directory/${dirId || ""}`, {
-      method: "POST",
-      headers: {
-        dirname: newDirname,
-      },
-      credentials: 'include',
-    });
-    setNewDirname("New Folder");
-    setShowCreateDirModal(false);
-    getDirectoryItems();
+    try {
+      const response = await fetch(`${BASE_URL}/directory/${dirId || ""}`, {
+        method: "POST",
+        headers: {
+          dirname: newDirname,
+        },
+        credentials: 'include',
+      });
+      await handleFetchErrors(response);
+      setNewDirname("New Folder");
+      setShowCreateDirModal(false);
+      getDirectoryItems();
+    } catch (error) {
+      setErrorMessage(error.message);
+    }
   }
 
   /**
@@ -287,35 +330,40 @@ function DirectoryView() {
 
   // ✅ understood this
   async function handleRenameSubmit(e) {
+    setErrorMessage('');
     e.preventDefault();
-    if (renameType === "file") {
-      const res = await fetch(`${BASE_URL}/file/${renameId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ newFilename: renameValue }),
-        credentials: 'include',
-      });
+    try {
+      if (renameType === "file") {
+        const response = await fetch(`${BASE_URL}/file/${renameId}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ newFilename: renameValue }),
+          credentials: 'include',
+        });
+        await handleFetchErrors(response);
 
-      const data = await res.text();
-      console.log(data)
-    } else {
-      await fetch(`${BASE_URL}/directory/${renameId}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ newDirName: renameValue }),
-        credentials: 'include',
-      });
+      } else {
+        const response = await fetch(`${BASE_URL}/directory/${renameId}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ newDirName: renameValue }),
+          credentials: 'include',
+        });
+        await handleFetchErrors(response);
+      }
+
+      setShowRenameModal(false);
+      setRenameValue("");
+      setRenameType(null);
+      setRenameId(null);
+      getDirectoryItems();
+    } catch (error) {
+      setErrorMessage(error.message);
     }
-
-    setShowRenameModal(false);
-    setRenameValue("");
-    setRenameType(null);
-    setRenameId(null);
-    getDirectoryItems();
   } // ✅ understood this
 
   /**
@@ -352,13 +400,17 @@ function DirectoryView() {
   ];
 
   return (
-    <div className="directory-view">
+    <div className="directory-view"> 
       <DirectoryHeader
         directoryName={directoryName}
         onCreateFolderClick={() => setShowCreateDirModal(true)}
         onUploadFilesClick={() => fileInputRef.current.click()}
         fileInputRef={fileInputRef}
         handleFileSelect={handleFileSelect}
+        disabled={
+          errorMessage ===
+          'Unauthorized directory access Action..'
+        }
       />
 
       {/* Create Directory Modal */}
@@ -384,10 +436,17 @@ function DirectoryView() {
 
       {/* If folder is empty */}
       {combinedItems.length === 0 ? (
-        <p className="no-data-message">
-          This folder is empty. Upload files or create a folder to see some
-          data.
-        </p>
+        errorMessage ===
+        "Unauthorized directory access Action.." ? (
+          <p className="no-data-message">
+            Directory not found or you do not have access to it!
+          </p>
+        ) : (
+          <p className="no-data-message">
+            This folder is empty. Upload files or create a folder to see some
+            data.
+          </p>
+        )
       ) : (
         <DirectoryList
           items={combinedItems}

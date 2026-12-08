@@ -303,3 +303,10 @@ file upload functionality in nested Directory -
 - Initial flow of serving directory contents was - we were sending 0th directory from the directory database, now we had multiple users so we are getting there `userID` and finding their `root dir id` and sending it instead of sending 0th directory from the directory database.
 - fixed a problem - by using a route `/file/**random userID**` any users can access other users files. 
 - for fixing that finding the file's parentDir; then finding the parentDir's userID; comparing the requested users id and file's parentDir's userID for checking if the user belongs to that file.
+
+## Lecture 37 - Implemented user login and logout functionality
+- made a `/user` GET route on server, for sending `userName` and `email` after reading its `uid` cookie from incoming request.
+- sending request on `/user` route from frontend to get user email and name; after getting both credentials, showing the user details such as name and email on the ui as `user profile`
+- in the user profile, provided a `logout` button, after clicking on it a `post request` will be sent on `/user/logout` POST route on the server with user's uid cookie
+- server will receive this logout request on /user/logout route and delete `user's login uid` from the browser 
+- made a lot of changes in frontend to integrating login and logout feature UI 

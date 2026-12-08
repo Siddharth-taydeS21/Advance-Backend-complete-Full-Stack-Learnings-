@@ -52,7 +52,7 @@ DirectoryRouter.get('{/:id}', async (req, res) => {
 
         // if user is not authorized
         if (dirData.userID !== user.userID) {
-            return res.status(401).json({ error: 'Unauthorized directory access Action..' })
+            return res.status(404).json({ error: 'Unauthorized directory access Action..' })
         }
     }
 

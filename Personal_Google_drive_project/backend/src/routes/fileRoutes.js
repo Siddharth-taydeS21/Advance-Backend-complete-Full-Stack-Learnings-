@@ -12,11 +12,13 @@ const filesRouter = express.Router();
 // Create Feature
 filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     // adding the file in storage dir
-    const filename = req.headers.filename;
-    const parentDirId = req.params.parentdirid || user.rootDirID;
     const user = req.user;
+    const filename = req.headers.filename;
+
+    // if user is not authorized
+    const parentDirId = req.params.parentdirid || user.rootDirID;
     if (parentDirId !== user.rootDirID) {
-        return res.status(401).json({error: 'Unauthorized file upload Action..'})
+        return res.status(401).json({ error: 'Unauthorized file upload Action..' })
     }
     const fileExtension = path.extname(filename)
     const id = crypto.randomUUID();
@@ -24,7 +26,7 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     const writable = createWriteStream(`${STORAGE_DIR_PATH}/${newFilename}`);
 
     // making the file entry in filesDB.json
-    filesData.push({ id, name : filename, extension_name: fileExtension, parentDirId })
+    filesData.push({ id, name: filename, extension_name: fileExtension, parentDirId })
 
     // making the file entry in directoriesDB.json
     directoriesData.find(dir => dir.id === parentDirId).files.push(id);
@@ -56,10 +58,13 @@ filesRouter.get('/:id', async (req, res, next) => {
     const user = req.user;
     const filedata = filesData.find((file) => file.id === id);
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
+
+    // if user is not authorized
     const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
-    if(fileParentDir.userID !== user.userID){
+    if (fileParentDir.userID !== user.userID) {
         return res.status(401).json({ error: 'Accessing unauthorized resource' })
     }
+
     if (req.query.action === 'download') {
         res.attachment(filedata.name)
     }
@@ -82,10 +87,13 @@ filesRouter.patch('/:id', async (req, res) => {
     const user = req.user;
     const id = req.params.id;
     const filedata = filesData.find((file) => file.id === id);
+
+    // if user is not authorized
     const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
-    if(fileParentDir.userID !== user.userID){
+    if (fileParentDir.userID !== user.userID) {
         return res.status(401).json({ error: 'Unauthorized file rename Action..' })
     }
+
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
     const oldFileName = `${id}${filedata.extension_name}`
@@ -111,8 +119,10 @@ filesRouter.delete('/:id', async (req, res, next) => {
     const id = req.params.id;
     const filedata = filesData.find((file) => file.id === id);
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
-     const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
-    if(fileParentDir.userID !== user.userID){
+
+    // if user is not authorized
+    const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
+    if (fileParentDir.userID !== user.userID) {
         return res.status(401).json({ error: 'Unauthorized file delete Action..' })
     }
 

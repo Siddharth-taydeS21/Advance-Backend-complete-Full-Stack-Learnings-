@@ -3,6 +3,7 @@ import usersData from '../../data/usersDB.json' with {type: 'json'};
 import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
 import { DIRECTORIES_DB_PATH, USERS_DB_PATH } from '../config/path.js'
 import { writeFile } from 'node:fs/promises';
+import checkAuth from '../middlewares/auth.js';
 
 const userRouter = express.Router();
 
@@ -42,6 +43,7 @@ userRouter.post('/register', async (req, res, next) => {
     }
 })
 
+// user login
 userRouter.post('/login', async (req, res, next) => {
     const {password, email} = req.body;
     const user = usersData.find((user) => user.email === email);
@@ -57,4 +59,18 @@ userRouter.post('/login', async (req, res, next) => {
         maxAge: 1000 * 60 * 60 * 24,
     }).status(200).json({message: 'User loggedIn'})
 })
+
+// user verify
+userRouter.get('/', checkAuth, (req, res) => {
+  res.status(200).json({
+    name: req.user.name,
+    email: req.user.email,
+  })
+})
+
+userRouter.post('/logout', (req, res) => {
+  res.clearCookie('uId')
+  res.status(204).end()
+})
+
 export default userRouter
