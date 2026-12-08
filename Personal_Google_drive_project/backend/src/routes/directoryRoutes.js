@@ -12,6 +12,13 @@ DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
     const user = req.user;
     const name = req.headers.dirname;
     const parentDirID = req.params.dirID || user.rootDirID;
+
+    // if user is not authorized
+    const parentDir = directoriesData.find((dir) => dir.id === parentDirID);
+    if (parentDir.userID !== user.userID) {
+        return res.status(401).json({ error: 'Unauthorized directory access Action..' })
+    }
+
     const id = crypto.randomUUID();
     const neWDir = {
         id,
@@ -21,7 +28,6 @@ DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
         files: [],
         directories: []
     }
-    const parentDir = directoriesData.find((dir) => dir.id === parentDirID);
     parentDir.directories.push(id);
     directoriesData.push(neWDir)
     try {
@@ -35,15 +41,21 @@ DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
 // read directory 
 DirectoryRouter.get('{/:id}', async (req, res) => {
     // console.log('cookies: ', req.cookies)
-    const user = req.user;
-    const { id } = req.params;
+    const user = req.user; // prachi id
+    const { id } = req.params; // sidd dir id
     let dirData = {};
     if (!id) {
         const userRootDir = directoriesData.find((dir) => dir.id === user.rootDirID)
         dirData = { ...userRootDir };
     } else {
         dirData = { ...directoriesData.find((dir) => dir.id === id) };
+
+        // if user is not authorized
+        if (dirData.userID !== user.userID) {
+            return res.status(401).json({ error: 'Unauthorized directory access Action..' })
+        }
     }
+
     if (Object.keys(dirData).length === 0) {
         return res.status(404).json({ message: 'folder not found.' })
     } else {
@@ -65,11 +77,18 @@ DirectoryRouter.get('{/:id}', async (req, res) => {
 
 // update directory 
 DirectoryRouter.patch('/:dirID', async (req, res, next) => {
+    const user = req.user;
     const dirID = req.params.dirID;
     const { newDirName: newName } = req.body;
     const dirData = directoriesData.find(dir => dir.id === dirID);
+
+    // if directory not found
     if (!dirData) return res.status(404).json({ message: 'Directory not found' })
 
+    // if directory found but user is not authorized
+    if (dirData.userID !== user.userID) {
+        return res.status(401).json({ error: 'Unauthorized directory rename Action..' })
+    }
     dirData.name = newName;
     try {
         await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
@@ -81,11 +100,17 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
 
 // delete directory 
 DirectoryRouter.delete('/:dirID', async (req, res, next) => {
+    const user = req.user;
     const { dirID } = req.params;
     const dirData = directoriesData.find(dir => dir.id === dirID);
 
     if (!dirData) {
         return res.status(404).json({ message: 'Directory not found' });
+    }
+
+    // if directory found but user is not authorized
+    if (dirData.userID !== user.userID) {
+        return res.status(401).json({ error: 'Unauthorized directory delete Action..' })
     }
 
     await removeChildItems(dirData);
