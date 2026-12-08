@@ -4,8 +4,13 @@ import { rm, writeFile } from 'node:fs/promises';
 import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
 import filesData from '../../data/filesDB.json' with {type: 'json'};
 import { DIRECTORIES_DB_PATH, FILES_DB_PATH, STORAGE_DIR_PATH } from '../config/path.js';
+import ValidateIdMiddleware from '../middlewares/validateIdMiddleware.js';
 
 const DirectoryRouter = express.Router()
+
+// validation check for invalid id params
+DirectoryRouter.param('parentdirid', ValidateIdMiddleware);
+DirectoryRouter.param('id', ValidateIdMiddleware);
 
 // create directory 
 DirectoryRouter.post('{/:dirID}', async (req, res, next) => {

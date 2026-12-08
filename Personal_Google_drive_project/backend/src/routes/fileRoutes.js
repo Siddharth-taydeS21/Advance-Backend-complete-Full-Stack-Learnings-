@@ -6,8 +6,13 @@ import path from 'node:path';
 import filesData from '../../data/filesDB.json' with {type: 'json'};
 import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
 import { STORAGE_DIR_PATH, FILES_DB_PATH, DIRECTORIES_DB_PATH } from '../config/path.js'
+import ValidateIdMiddleware from '../middlewares/validateIdMiddleware.js';
 
 const filesRouter = express.Router();
+
+// validation check for invalid id params
+filesRouter.param('parentdirid', ValidateIdMiddleware);
+filesRouter.param('id', ValidateIdMiddleware);
 
 // Create Feature
 filesRouter.post('{/:parentdirid}', async (req, res, next) => {
@@ -65,11 +70,11 @@ filesRouter.get('/:id', async (req, res, next) => {
         return res.status(401).json({ error: 'Accessing unauthorized resource' })
     }
 
+    const filePath = `${STORAGE_DIR_PATH}/${filedata.id}${filedata.extension_name}`
     if (req.query.action === 'download') {
-        res.attachment(filedata.name)
+        res.download(filePath, filedata.name)
     }
     try {
-        const filePath = `${STORAGE_DIR_PATH}/${filedata.id}${filedata.extension_name}`
         return res.sendFile(filePath, (err) => {
             if (err && !res.headersSent) {
                 return res.status(err.statusCode || 500).json({ error: err.message })

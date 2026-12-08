@@ -310,3 +310,23 @@ file upload functionality in nested Directory -
 - in the user profile, provided a `logout` button, after clicking on it a `post request` will be sent on `/user/logout` POST route on the server with user's uid cookie
 - server will receive this logout request on /user/logout route and delete `user's login uid` from the browser 
 - made a lot of changes in frontend to integrating login and logout feature UI 
+
+## Lecture 40 - Request parameters validation using the `router.param` method 
+On every file or directory route on our server, we are expecting the resource ID in `request.params` from the client to be a unique `crypto.randomUUID`. But by any mistake, the resource ID in request params can be invalid or incorrect, it can cause unexpected behaviors on the client and the server. 
+For fixing that problem, using `router.params` and a middleware handler function, which will strictly check the resource ID in request params to be a string like a crypto random UUID, checking it using a regular expression. 
+
+## Lecture 41 - 
+- Learned about HTTP redirection in express.js
+- We can implement HTTP redirection on our Express server by sending a `301 status code` and a response header called `Location` with the site's URL where we wanted to redirect the user. 
+- For implementing HTTP redirection on our server or registered domain, we can use different methods such as `response.redirect`, `response.setHeader`, `response.writeHead`, and `response.end`. 
+- There are various types of status codes for implementing HTTP redirection, and according to that, whenever the status code changes, the browser handles that redirection differently. 
+
+| **Code** | **Redirect Type**      | **Method Behavior**                | **Caching** | **Use Case**                        |
+|----------|-------------------------|-------------------------------------|-------------|--------------------------------------|
+| **300**  | Multiple choices        | Client decides                     | No          | Listing multiple resource options   |
+| **301**  | Permanent               | Method may change (`POST` → `GET`) | Yes         | URL restructuring, SEO redirects    |
+| **302**  | Temporary               | Method may change (`POST` → `GET`) | No          | Temporary maintenance               |
+| **303**  | Temporary (`GET` only)  | Always changes to `GET`            | No          | Form submissions, A/B testing       |
+| **304**  | Not Modified            | No redirection; uses cache         | Yes         | Cache validation                    |
+| **307**  | Temporary (Preserves)   | Method stays the same              | No          | Temporary redirects with data       |
+| **308**  | Permanent (Preserves)   | Method stays the same              | Yes         | Permanent API migration             |
