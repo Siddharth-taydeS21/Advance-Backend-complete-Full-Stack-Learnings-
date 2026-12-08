@@ -12,8 +12,9 @@ const filesRouter = express.Router();
 // Create Feature
 filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     // adding the file in storage dir
+    const user = req.user;
     const filename = req.headers.filename;
-    const parentDirId = req.params.parentdirid || directoriesData[0].id;
+    const parentDirId = req.params.parentdirid || user.rootDirID;
     const fileExtension = path.extname(filename)
     const id = crypto.randomUUID();
     const newFilename = `${id}${fileExtension}`
@@ -49,9 +50,13 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
 // Read Feature
 filesRouter.get('/:id', async (req, res, next) => {
     const id = req.params.id;
+    const user = req.user;
     const filedata = filesData.find((file) => file.id === id);
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
-
+    const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
+    if(fileParentDir.userID !== user.userID){
+        res.status(401).json({ error: 'Accessing unauthorized resource' })
+    }
     if (req.query.action === 'download') {
         res.attachment(filedata.name)
     }

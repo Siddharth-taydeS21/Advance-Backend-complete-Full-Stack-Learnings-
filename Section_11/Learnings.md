@@ -298,3 +298,8 @@ file upload functionality in nested Directory -
 - Implemented a global authentication middleware for checking the user ID cookie from every client request. If the user ID cookie is not present in the client request, send a `401 Unauthorized` response. 
 - If the client gets a `401 Unauthorized` status code in the front-end, then he will be redirected to the login page. 
 - With the help of the `credentials: 'include'` field from every request from the frontend, the client will send It's a user ID authentication key for accessing any directory or file resource on the server. If the user ID authentication key is not present in the request object from the client, then he will see an obvious 401 Unauthorized error and will be redirected to the login page. 
+
+## Lecture 36 - Implementing user specific access control
+- Initial flow of serving directory contents was - we were sending 0th directory from the directory database, now we had multiple users so we are getting there `userID` and finding their `root dir id` and sending it instead of sending 0th directory from the directory database.
+- fixed a problem - by using a route `/file/**random userID**` any users can access other users files. 
+- for fixing that finding the file's parentDir; then finding the parentDir's userID; comparing the requested users id and file's parentDir's userID for checking if the user belongs to that file.

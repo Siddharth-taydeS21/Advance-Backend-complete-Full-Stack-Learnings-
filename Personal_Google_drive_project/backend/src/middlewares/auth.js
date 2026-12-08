@@ -6,6 +6,7 @@ function checkAuth(req, res, next) {
     if (!uId || !user) {
         return res.status(401).json({ error: 'User is not logged in' })
     }
+    req.user = user;
     next()
 }
 

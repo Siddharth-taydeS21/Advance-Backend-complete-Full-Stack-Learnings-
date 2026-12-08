@@ -1,1 +1,16 @@
-[{"userID":"1c310fc8-6bfe-448e-9a63-73e8b29d7ec1","username":"siddharth","email":"sidd@gmail.com","password":"abcd","rootDirID":"5c2eefee-da56-4ab6-a970-6dcca09cd7b4"},{"userID":"96507e11-e04a-412f-8c2c-ecbb77efad8e","username":"siddharth","email":"sidd@gmail.com","password":"abcd","rootDirID":"28330517-ec39-43f4-b55f-3fd4fb1e136c"}]
+[
+    {
+        "userID": "0c6635c2-6825-4ce1-9f35-0d4b8862636f",
+        "username": "siddharth",
+        "email": "sidd@gmail.com",
+        "password": "abcd",
+        "rootDirID": "580c8614-4d08-486c-afb8-fc3097055a1e"
+    },
+    {
+        "userID": "43095ff3-062c-4125-b0ca-53aa821bc1e6",
+        "username": "prachi",
+        "email": "prachi@gmail.com",
+        "password": "1234",
+        "rootDirID": "1acbc64c-b53c-4248-a806-bb76cc20c116"
+    }
+]

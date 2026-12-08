@@ -9,13 +9,15 @@ const DirectoryRouter = express.Router()
 
 // create directory 
 DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
+    const user = req.user;
     const name = req.headers.dirname;
-    const parentDirID = req.params.dirID || directoriesData[0].id;
+    const parentDirID = req.params.dirID || user.rootDirID;
     const id = crypto.randomUUID();
     const neWDir = {
         id,
         name,
         parentDirID,
+        userID: user.userID,
         files: [],
         directories: []
     }
@@ -33,10 +35,12 @@ DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
 // read directory 
 DirectoryRouter.get('{/:id}', async (req, res) => {
     // console.log('cookies: ', req.cookies)
+    const user = req.user;
     const { id } = req.params;
     let dirData = {};
     if (!id) {
-        dirData = { ...directoriesData[0] };
+        const userRootDir = directoriesData.find((dir) => dir.id === user.rootDirID)
+        dirData = { ...userRootDir };
     } else {
         dirData = { ...directoriesData.find((dir) => dir.id === id) };
     }
@@ -62,7 +66,7 @@ DirectoryRouter.get('{/:id}', async (req, res) => {
 // update directory 
 DirectoryRouter.patch('/:dirID', async (req, res, next) => {
     const dirID = req.params.dirID;
-    const {newDirName: newName} = req.body;
+    const { newDirName: newName } = req.body;
     const dirData = directoriesData.find(dir => dir.id === dirID);
     if (!dirData) return res.status(404).json({ message: 'Directory not found' })
 
@@ -72,7 +76,7 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
         return res.status(200).json({ message: 'Folder renamed successfully.' })
     } catch (err) {
         next(err)
-    } 
+    }
 })
 
 // delete directory 
