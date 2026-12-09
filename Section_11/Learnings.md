@@ -330,3 +330,25 @@ For fixing that problem, using `router.params` and a middleware handler function
 | **304**  | Not Modified            | No redirection; uses cache         | Yes         | Cache validation                    |
 | **307**  | Temporary (Preserves)   | Method stays the same              | No          | Temporary redirects with data       |
 | **308**  | Permanent (Preserves)   | Method stays the same              | Yes         | Permanent API migration             |
+
+## Lecture 42 - FormData in Depth
+- Learned about how we can send form data from html forms in `application/www-x-from-urlencoded`, `multipart/formdata`, `text/plain` and `json` formats.    
+- for parsing `application/www-x-from-urlencoded` format data we can use `express.urlencoded()` middleware with configuration settings like `extended: true/false` 
+- for parsing `multipart/formdata` format data we can use libraries like `multer` with various configuration.
+- for parsing `text/lain` format data we can use `express.text()` middleware. 
+- if the server is not using correct data parsing middlewares, the data can be accessed on `req.on('data')`, and if server is not using correct data parsing middlewares, then the data can be accessed on `req.body`.
+- standard practice is to send the data from the client in `json` format along with the `Content-type` request header set to `application/json`. and for parsing json data on the server we can user `express.json()` middleware.
+
+## Lecture 43, 44 - userEncode: extended:true vs extended:false and Nested Routing in Express  
+- Learned about what is the difference between `express.urlencoded({extended: true})` vs `express.urlencoded({extended: false})`
+- Learned about how to define multilevel nested routes in our Express APIs
+
+## Lecture 45, 46 - Using Regex and Arrays (for multiple route defining) in Express API routes
+- Learned about how we can use Regex in Routes to match some specific and complex conditions for `req.prams`
+- in the condition where we sending same response on tow different routes, we can use this expression - `user/comments|commentsCount`. for the or operator (|) express uses regex behind the scene. 
+- In routes `/:id` and `/:id?` the `:` and `?` express is using regex behind the scene to match the routes and request params.
+- By using regex in express route we can get the advantage of complex routes and req.params matching but it comes with some risks like 
+  - Low performant APIs because regex uses heavy compute power then normal routes
+  - potential risk of **ReDos Attacks (Regular expression denial-of-service attacks)**
+- Learned about : we can use array syntax to define multiple routes in an Express API route - 
+  - **syntax :** `router.get(['/users', '/usersPosts', '/userComments'], handler())` 
