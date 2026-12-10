@@ -114,3 +114,24 @@ Mongosh (MongoDB shell) is a javascript and Node.js repl command line tool for q
 - Experimented with: 
   - writing an express server boilerplate code in mongosh shell using `.editor` command and ran that server 
   - ran a js code file using mongosh --nodb command to see weather its print the correct output or not, and that worked just like node.js 
+
+## Lecture 5 - Connecting with a MongoDB server using different clients: (integrated terminals, MongoDB Compass, MongoDB VScode extension) 
+
+Explored different types clients we can connect with A MongoDB server:  
+- MongoDb Compass : A GUI Application which uses mongo-shell behind the scene to connect with a running instance of MongoDB server.
+- MongoDN VScode Extension : Client connecter provided the by VS code, it provides the options to connect with a running instance of MongoDB server using local hosts IP address or connection string.
+- Command line Terminals : By using the `mongosh` command, we can connect with MongoDB servers. it finds a running MongoDB server and connects with it and shares the connection status in the terminal. 
+
+## Lecture 6 - Connection, Database, Collections and Documents on MongoDB server.
+
+**Connection :-**
+A connection is an active TCP/TSL channel which authenticates and quires form our application, `mongosh`, MongoDB compass to a Mongodb server.
+
+**Database :-**
+A Database is a logical namespace which can hold one or more collections of documents and isolated files/permissions on disk. a mongodb connection by default consists DBs like `admin`, `config` and `local` which created on the first right.  
+
+**Collections :-**
+Collections are the named group of documents. they lives in side a database. the schemas are flexible (documents don't have to share exact keys). 
+
+**Documents :-**
+Documents are the basic units of data stored on the disk as BSON (Binary JSON with some extra fields like `Objectid`). it holds filed-value pairs, has a primary key named `_id` and has the fixed BSON Size limit of 16 MBs.
