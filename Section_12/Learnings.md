@@ -1,0 +1,116 @@
+## Lecture 1 - Databases Intro 
+
+### What is Databases - 
+A database in a organized collection of data designed for efficient storage, data retrieval, and management for users and applications.
+
+### Why we use database 
+We use databases for : 
+- Efficient storage of data
+- Fast data retrievals
+- Best for Data consistency and Integrity    
+- Scalable data rich application 
+- Best For Security
+- Separation of concerns 
+
+### What is DBMS (Database management systems)
+
+A database management system consists of two main components:
+1. Database server, which stores and organizes the data.
+2. Database clients, which perform operations to retrieve and manipulate the data with the help of network requests.
+Developers use databases and database clients in their code/applications to efficiently store, retrieve, and manipulate data with the help of database drivers, connectors, or packages. 
+
+### What is ISAM
+
+ISAM (Indexed Sequential Access Method) is a legacy method to store data in physical files in an indexed manner. The method was founded in the 1960s by IBM and its developers to store large Datasets across applications in an efficient way.
+
+## Lecture 2 - Types of DataBases 
+
+| **Feature**                 | **Relational Databases**                           | **Non-Relational Databases**                             |
+|-----------------------------|---------------------------------------------------|---------------------------------------------------------|
+| **Data Structure**          | Organized into tables (rows and columns).         | Stores data in formats like key-value pairs, documents, graphs, or column-family stores. |
+| **Schema**                  | Fixed schema with predefined relationships.        | Flexible schema or schema-less; supports dynamic data structures. |
+| **Relationships**           | Uses primary and foreign keys to establish relationships. | Typically embeds related data within documents or links via references. |
+| **Query Language**          | SQL (Structured Query Language).                  | Varied; depends on the database (e.g., MongoDB Query Language, Cassandra Query Language). |
+| **Performance**             | Optimized for complex queries and transactions.    | Optimized for high-speed, large-scale, and distributed operations. |
+| **Examples**                | MySQL, PostgreSQL, Oracle, Microsoft SQL Server.   | MongoDB, DynamoDB, Cassandra, Redis, Couchbase.         |
+| **ACID Compliance**         | Fully ACID-compliant for transactions.             | Often eventual consistency (some support ACID at the expense of performance). |
+| **Flexibility**             | Rigid structure; changes to schema are complex.    | Highly flexible; adapts easily to changes in data structure. |
+| **Data Size Handling**      | Suitable for moderate to large datasets.           | Ideal for large-scale, distributed datasets.            |
+| **Indexing**                | Supports indexing for faster queries.              | Supports indexing but varies based on database type.    |
+
+### 5 reasons to use MongoDB with Node.js - 
+
+- Native JSON support
+  - MongoDB stores data in a JSON-like format, which gives a Node.js application an advantage for fewer data transformation and processing operations which makes applications performant. 
+- Asynchronous Compatibility 
+  - MongoDB's architecture is non-blocking, which perfectly aligns with Node.js non-blocking event driven architecture. 
+- Flexible Schemas
+  - MongoDB schemaless design allows applications to use Dynamic data-structures, and quickly adapt changes in DBstructure 
+- High Scalability
+  - MongoDB's sharding and horizontal scaling capabilities pair well with Node.js for handling large-scale applications.
+- Integration with Tools 
+  - Libraries like Mongoose make data modeling, data querying, and retrieving seamless in applications where Node.js and MongoDB are used. 
+
+## Lecture 3 - Intro to MongoDB
+
+- practical : Installed Mongo shell : `mongosh`
+
+**MongoDB** is a popular open-source NoSQL database that stores data in a flexible, document-oriented format. It is designed to handle large-scale, high-performance applications while offering scalability, flexibility, and ease of use.
+
+### What does the term Mongo mean?
+The term "Mongo" in MongoDB is derived from the word "humongous", which reflects the database's ability to handle large volumes of data. MongoDB is designed to manage massive datasets and scale horizontally, making it suitable for modern applications that require handling extensive amounts of information efficiently.
+
+
+### Key Features of MongoDB
+
+1. **Document-Oriented**: 
+   - Stores data in JSON-like BSON (Binary JSON) documents, allowing for hierarchical data storage and flexible schemas.
+
+2. **Schema-Less**:
+   - No predefined schema is required, enabling developers to store data with varying structures.
+
+3. **Scalability**:
+   - Supports horizontal scaling through sharding, making it suitable for applications with large datasets and high traffic.
+
+4. **Rich Query Language**:
+   - Offers a powerful query language (MQL) to perform CRUD operations, aggregations, and more.
+
+5. **Indexing**:
+   - Provides efficient indexing to enhance query performance.
+
+6. **Replication**:
+   - Ensures high availability and fault tolerance through replica sets.
+
+### Use Cases of MongoDB
+
+- Real-time analytics and big data applications.
+- Content management systems (CMS) and blogs.
+- IoT and sensor data storage.
+- E-commerce platforms and product catalogs.
+- Mobile and web applications with dynamic data requirements.
+
+### Popular Integrations
+
+MongoDB integrates seamlessly with modern programming languages and frameworks like:
+- Node.js
+- Python (Django, Flask)
+- Java (Spring)
+- Express.js (via Mongoose)
+
+### Why Use MongoDB?
+
+MongoDB’s flexible data model, scalability, and rich feature set make it an excellent choice for modern, high-performance applications that require handling unstructured or semi-structured data efficiently.
+
+## Lecture 4 - Mongosh Under the Hood 
+
+**Practical Exploration About Mongosh using VScode and a terminal :-**
+### what is mongosh - 
+Mongosh (MongoDB shell) is a javascript and Node.js repl command line tool for querying, managing and administering MongoDB server - whether they ate local self hosted or on MongoDb Atlas. it replaces the legacy `mongo` shell can run standalone in our terminals.
+
+- it has cli functions/commands like `db`, `show`, `use`, `cls`, `help`, `exit` to interact with mongoDB databases.
+- Its is very similar to node.js repl when we run it terminal using `mongosh --nodb`
+- mongosh repl started using `mongosh --nodb` command has its node.js which comes with itself when we install mongosh
+- mongosh repl can execute almost every node.js code and js file just how the node.js repl dose
+- Experimented with: 
+  - writing an express server boilerplate code in mongosh shell using `.editor` command and ran that server 
+  - ran a js code file using mongosh --nodb command to see weather its print the correct output or not, and that worked just like node.js 
