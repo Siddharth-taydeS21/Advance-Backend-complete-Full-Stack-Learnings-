@@ -135,3 +135,12 @@ Collections are the named group of documents. they lives in side a database. the
 
 **Documents :-**
 Documents are the basic units of data stored on the disk as BSON (Binary JSON with some extra fields like `Objectid`). it holds filed-value pairs, has a primary key named `_id` and has the fixed BSON Size limit of 16 MBs.
+
+## Lecture 7 - Create operation in MongoDB 
+
+- at first connected MongoDB compass, MongoDB VScode extension for visualizing the database and mongosh CLI client to add documents to the database
+- for connecting the MongoDB server with WSL environment CLI client, installed the mongosh shell for WSL unbuntu
+- learned about how to create and use Databases in Mongodb server using `use <dbname>` command 
+- learned about how to create collections in Databases using `db.<collectionName>` command 
+- learned about how to create documents in a collection using `db.<collectionName>.insertOne({data object})` command 
+- learned about how to create multiple documents at once in a collection using `db.<collectionName>.insertMany({data object})` command 
