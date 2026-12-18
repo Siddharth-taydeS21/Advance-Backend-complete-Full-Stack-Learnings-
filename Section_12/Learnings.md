@@ -136,11 +136,31 @@ Collections are the named group of documents. they lives in side a database. the
 **Documents :-**
 Documents are the basic units of data stored on the disk as BSON (Binary JSON with some extra fields like `Objectid`). it holds filed-value pairs, has a primary key named `_id` and has the fixed BSON Size limit of 16 MBs.
 
-## Lecture 7 - Create operation in MongoDB 
+## Lecture 7, 8 - Create and Read operation in MongoDB 
 
 - at first connected MongoDB compass, MongoDB VScode extension for visualizing the database and mongosh CLI client to add documents to the database
 - for connecting the MongoDB server with WSL environment CLI client, installed the mongosh shell for WSL unbuntu
 - learned about how to create and use Databases in Mongodb server using `use <dbname>` command 
 - learned about how to create collections in Databases using `db.<collectionName>` command 
 - learned about how to create documents in a collection using `db.<collectionName>.insertOne({data object})` command 
-- learned about how to create multiple documents at once in a collection using `db.<collectionName>.insertMany({data object})` command 
+- learned about how to create multiple documents at once in a collection using `db.<collectionName>.insertMany([{data objects, ...}])` command 
+
+- Learned about how to find documents using the `db.collectionName.find()` method
+- Learned about how to find documents using configurations for filtering in `find` methods. 
+- Learned about different filtering operators such as `$gt`, `$gte`, `$lt`, `$lte`, which we can pass inside the `find` method as config object options to find some specific data fields from the DB. 
+
+## Lecture 9 - Inspecting database network request calls using Wireshark 
+
+Inspected the database network calls, such as `TCP` and `Mongo` request, and their responses in Wireshark to check which kind of requests or responses the database server and the client exchange while performing database operations. 
+
+## Lecture 11 - Update operation in MongoDB
+
+- Learned about how to update certain documents in the DB using the `.updateOne()` and `.updateMany()` methods. 
+- Also learned about how to completely replace a certain filed in a document in the DB using the `.replaceOne()` method. 
+
+## Lecture 12 - Delete operation in MongoDB
+
+- Learned about how to delete a certain field in a document using `updateOne` and the `$unset` operator in MongoDB.  syntax - `db.collectionName.updateOne({_id: ObjectId('*object-id-string*'), {<deleteFiledName name goes here>: ''}})`
+- Learned about how to delete a certain document in a collection in MongoDB using the `.deleteOne()` method. 
+- Learned about how to delete a whole collection from the DB using the `db.collectionName.drop()` method. 
+- Learned about how to delete a complete database using the `db.dropDatabase()` method. 
