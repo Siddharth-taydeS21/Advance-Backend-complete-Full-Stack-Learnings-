@@ -164,3 +164,65 @@ Inspected the database network calls, such as `TCP` and `Mongo` request, and the
 - Learned about how to delete a certain document in a collection in MongoDB using the `.deleteOne()` method. 
 - Learned about how to delete a whole collection from the DB using the `db.collectionName.drop()` method. 
 - Learned about how to delete a complete database using the `db.dropDatabase()` method. 
+
+## Lecture 13, 14, 15, 16 - Data types in MongoDB
+- **Objectid data type :**
+  In Mongodb `ObjectId` is a 12 bytes BSON datatype used as primary key for uniquely identify a document within a certain collection. 
+  when we insert a document in a collection without providing an `_id` filed, MongoDb automatically generates a random `ObjectId` for that filed. it represented as 24 characters long hexadecimal string. 
+ 
+- **Chart of All DataTypes in MongoDB :**
+
+| **Data Type**       | **Description**                                         | **Example**                     |
+|----------------------|---------------------------------------------------------|---------------------------------------|
+| **ObjectId**         | A unique identifier for documents                      | `ObjectId()`                          |
+| **Number (Int32)**     | Stores integer values                                  | `NumberInt(42)`                       |
+| **Number (Int64) (Long)**    | Stores 64-bit integer values                           | `NumberLong("9223372036854775807")`   |
+| **Double**           | Stores floating-point numbers                          | `NumberDouble(3.14)`                  |
+| **Decimal128**       | Stores high-precision decimal values                   | `NumberDecimal("123.4567890123456789")` |
+| **String**           | Stores text data                                       | `"Hello, World!"`                     |
+| **Boolean**          | Stores true or false values                            | `true`, `false`                       |
+| **Date**             | Stores date and time values                            | `new Date()`                          |
+| **Array**            | Stores an array of values                              | `[1, 2, 3, "text"]`                   |
+| **Embedded Document (Object)**| Stores nested documents                                | `{ "key": "value" }`                  |
+| **Null**             | Represents a null value                                | `null`                                |
+| **Regular Expression** | Stores regex patterns                                | `/pattern/i`                          |
+| **Timestamp**        | Stores timestamp values                                | `Timestamp()`                         |
+| **Binary Data**      | Stores binary data, such as images or files            | `BinData(0, "data")`                  |
+| **Code**       | Stores JavaScript code                                 | `Code("function() { return 42; }")`   |
+| **Code (Scoped)** | Stores JavaScript code with a scope                 | `Code("function() { return x; }", {x: 42})` |
+| **Min Key**          | Represents the smallest possible value in BSON         | `MinKey()`                            |
+| **Max Key**          | Represents the largest possible value in BSON          | `MaxKey()`                            |
+
+- **Chart for BSON types of All DataTypes in MongoDB :**
+  
+| **Type**             | **Alias**         | **Numeric Code** |
+|-----------------------|-------------------|------------------|
+| Double               | `double`         | 1                |
+| String               | `string`         | 2                |
+| Object               | `object`         | 3                |
+| Array                | `array`          | 4                |
+| Binary Data          | `binData`        | 5                |
+| Undefined (deprecated) | `undefined`     | 6                |
+| ObjectId             | `objectId`       | 7                |
+| Boolean              | `bool`           | 8                |
+| Date                 | `date`           | 9                |
+| Null                 | `null`           | 10               |
+| Regular Expression   | `regex`          | 11               |
+| JavaScript           | `javascript`     | 13               |
+| Symbol (deprecated)  | `symbol`         | 14               |
+| JavaScript (with scope) | `javascriptWithScope` | 15      |
+| 32-bit Integer       | `int`            | 16               |
+| Timestamp            | `timestamp`      | 17               |
+| 64-bit Integer       | `long`           | 18               |
+| Decimal128           | `decimal`        | 19               |
+| Min Key              | `minKey`         | -1               |
+| Max Key              | `maxKey`         | 127              |
+
+- Learned about how to query data from the DB using its BSON type strings or BSON type Numeric codes using the `$type` operator . 
+  **syntax**: - 
+  ```
+  db.collectionName.find({filedType: {$type: "regex"}})
+
+  // Similarly, we can use BSON-type numeric code for retrieving the specific type of data. 
+  db.collectionName.find({filedType: {$type: 11}}) // it finds the key with `regex` data type. 
+  ```
