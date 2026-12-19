@@ -219,10 +219,31 @@ Inspected the database network calls, such as `TCP` and `Mongo` request, and the
 | Max Key              | `maxKey`         | 127              |
 
 - Learned about how to query data from the DB using its BSON type strings or BSON type Numeric codes using the `$type` operator . 
+- 
   **syntax**: - 
-  ```
+  ```javascript
   db.collectionName.find({filedType: {$type: "regex"}})
 
   // Similarly, we can use BSON-type numeric code for retrieving the specific type of data. 
   db.collectionName.find({filedType: {$type: 11}}) // it finds the key with `regex` data type. 
   ```
+
+## Lecture 17 - Inspecting where the MongoDB server actually stores the data 
+
+- The MongoDB server stores its initial and next added data inside our `C:/data/db` folder. 
+- When we run this command, `mongod --dbpath="C:/data/db"` It starts the MongoDB server, and all the data which will be added eventually by the user or developer, will be stored in this location in compressed binary format. 
+- We can start the MongoDB server by only typing the `mongod` command By default, it stores the data in the `C:/data/db` folder. And with the help of the `--dbpath` flag, we can customize the location to store the data.  
+
+## Lecture 18, 19 - Changing MongoDB server's default behavior using the mongod.cfg file
+
+- Learned about how to set custom folder paths in `mongodb.cfg` file for the MongoDB server to store data.
+- Learned about how to set custom IPv4 or IPv6 addresses and ports in `mongodb.cfg` file for our server to run on them.
+- Customized the `IPv6` address and port configurations in the `mongodb.cfg` file to have a dynamic IPv6 address for our MongoDB server, so we can access it across the world using any device and a simple terminal where `mongoshell` is installed.   
+- Ran the MongoDB server using that dynamic IPv6 address, and accessed it using a normal Android phone and using an app, `Termux`, where we can use the terminal. 
+- In that `Termux` terminal app, installed `mongoshell` and accessed the dynamically running MongoDB server, and performed some basic operations to ensure that our MongoDB server is accessible across the world from any client device, from any IP address.  
+
+## Lecture 20 - Running mongosh scripts/commands from js files 
+
+- we can type all mongodb CURD operations scripts/commands as normal JS code in js files 
+- for executing that db code, we can simply run the command - `mongosh <js file name>` followed by the js file name where we have written DB code. 
+- learned about another method of creating a collection inside a db - `db.getCollection('collectionName').insert({document object})` 
