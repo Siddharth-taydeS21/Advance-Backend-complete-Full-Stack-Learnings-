@@ -242,8 +242,28 @@ Inspected the database network calls, such as `TCP` and `Mongo` request, and the
 - Ran the MongoDB server using that dynamic IPv6 address, and accessed it using a normal Android phone and using an app, `Termux`, where we can use the terminal. 
 - In that `Termux` terminal app, installed `mongoshell` and accessed the dynamically running MongoDB server, and performed some basic operations to ensure that our MongoDB server is accessible across the world from any client device, from any IP address.  
 
-## Lecture 20 - Running mongosh scripts/commands from js files 
+## Lecture 20, 21 - Running mongosh scripts/commands from js files, MongoDB playground exploration
 
 - we can type all mongodb CURD operations scripts/commands as normal JS code in js files 
 - for executing that db code, we can simply run the command - `mongosh <js file name>` followed by the js file name where we have written DB code. 
 - learned about another method of creating a collection inside a db - `db.getCollection('collectionName').insert({document object})` 
+- explored MongoDB playgrounds for testing and playing with Databases
+
+## Lecture 22, 23 - MongoDB drivers for Node.js and Full CURD operation with Node.js drivers 
+
+- mongodb driver installation
+- mongodb client creation and connection
+- list all dbs 
+- switch DBs 
+- create DBs
+- add collections and docs in DBs
+- remove DBs
+
+- create collections 
+- find, update, delete docs 
+- remove collections 
+
+- readings docs 
+- creating docs 
+- updating docs 
+- deleting docs   
