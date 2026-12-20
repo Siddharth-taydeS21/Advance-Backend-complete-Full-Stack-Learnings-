@@ -251,19 +251,147 @@ Inspected the database network calls, such as `TCP` and `Mongo` request, and the
 
 ## Lecture 22, 23 - MongoDB drivers for Node.js and Full CURD operation with Node.js drivers 
 
-- mongodb driver installation
-- mongodb client creation and connection
-- list all dbs 
-- switch DBs 
-- create DBs
-- add collections and docs in DBs
-- remove DBs
-
-- create collections 
-- find, update, delete docs 
-- remove collections 
-
-- readings docs 
-- creating docs 
+### **Practical Learnings :**
+- Installed and setup the official MongoDB driver npm package for Node.js. 
+- Created a client using the method `new MongoClient('connection string')`. 
+- Learned about how to list all databases on the server using - `client.db().admin().listDatabases()`
+- Learned about how to create and switch databases on the server using the `client.db('dbName')` method. 
+- Learned about how to create and switch collections in a DB using the `db.collection('collectionName')` method.
+- Learned about how to find documents in a collection using the `collection.find()` and `collection.find({filter})` methods.  
+- Learned about how to create new documents inside a collection using `collection.insertOne()` and `collection.insertMany()` methods. 
 - updating docs 
-- deleting docs   
+- Learned about how to delete documents inside a collection using `collection.deleteOne()` and `collection.deleteMany()` methods.  
+- Learned about how to update and replace documents inside a collection using the `collection.updateOne()`, `collection.updateMany()` and `collection.replaceOne()` methods. 
+- Learned about how to delete collections from the DB using the `collection.drop()` method. 
+- Learned about how to delete Databases from the server using the `db.dropDatabase()` method. 
+
+## Lecture 24, 25, 26 - Cursor in MongoDB
+
+- A **MongoDB cursor** is a result set of a query. Instead of returning all matched documents at once, which can overwhelm the application performance, storage, or network bandwidth, the cursor sends data in manageable batches. 
+- In `mongosh` (a Mongo Shell), when we query the database without assigning its result to a variable, it automatically fetches the first 20 documents of the query and prints an iterator variable at the last. Translate to the next 20 results. 
+- A cursor has a default batch size of 101 fetched documents (or 16 MiB). When the server or client has done reading all 101 document results, or the document results are exhausted, the cursor automatically fetches the next batch of results using a `getMore` command. 
+- We can customize the results that should be fetched using various data manipulation methods, which are available on a cursor, such as skip(), .limit(), .sort(), .map(), .find(), .hasNext(), .next(), .foreach(), .toArray(), .close(). These methods make our work so much easier as a developer and help to make our code maintainable and scalable. 
+
+- Did practical database query operations and data manipulations using various methods available on Cursor. - 
+  - .skip(), 
+  - .limit(), 
+  - .sort(), 
+  - .map(), 
+  - .find(), 
+  - .hasNext(), 
+  - .next(), 
+  - .foreach(), 
+  - .toArray(), 
+  - .close(). 
+
+
+- **Batch sizing in Cursor :**
+  - MongoDB cursor sends data in a default batch size, which is either 16 MiB or, if the documents are small in size, then it will be 101 documents per batch. 
+  - With the help of a built-in utility on the MongoDB cursor `cursor.batchSize(number)` method, we can customize the batch size for document retrievals. 
+  - If the per-document size is particularly smaller, then we can increase the batch size from 101 to a higher number. Or, if the documents stored on the DB are bigger in size, then we can to decrease the default batch size from 101 documents to a lesser number. 
+
+## Lecture 27 - Projection in MongoDB
+**Projection** in MongoDB is a process of data transformation, which we can do on read query on the DB.
+its the process of returning some specific data fields of documents in the DB instead of sending full documents after a read query. 
+it helps to scale the server and DB performance by reducing DB response time and network bandwidth. 
+
+- **syntax :**
+  
+```javascript
+// in normal db queries we can send projection document as second argument 
+db.users.find({status: 'active'}, {password: 1, security_key: 1, _id: 0})
+
+// in deriver queries such as mongodb (diver for node.js) it requires the document name 'projection'  
+const db = client.db('usersDB');
+const collection = db.collection('users');
+const data = await collection.find(
+  {status: 'active'},
+  {projection: {password: 1, security_key: 1, _id: 0}}
+)
+```
+
+## Lecture 28 - Limitations and Thresholds of MongoDB
+
+### 1. Document Size Limits
+- **Maximum Document Size**: 16MB (BSON format)
+  - Affects: Single document storage, embedded arrays/objects
+  - Exception: GridFS for larger files
+
+- **Maximum Array Elements**: ~4,000,000 (practical limit)
+- **Maximum Nesting Depth**: 100 levels
+
+### 2. BSON Data Types
+- **String**: 16MB maximum
+- **Binary Data**: 16MB (use GridFS for larger)
+- **Number Precision**: 
+  - 64-bit for integers (Long)
+  - 64-bit IEEE 754 for doubles
+
+### 3. Indexing Limits
+| Limit Type                     | Value               |
+|--------------------------------|---------------------|
+| Indexes per Collection         | 64                  |
+| Index Key Length               | 1024 bytes          |
+| Compound Index Fields          | 32 fields           |
+| Text Index Fields per Document | 1                   |
+| Sharded Cluster Index Key Size | 512 bytes           |
+
+### 4. Sharding Limits
+- **Shard Key**: 
+  - Immutable after creation
+  - Maximum size: 512 bytes
+- **Maximum Shards**: 1024
+- **Chunk Size**: 1MB-1024MB (default 64MB)
+
+### 5. Replication Limits
+- **Replica Set Members**: 
+  - Maximum 50 members
+  - Maximum 7 voting members
+- **Oplog Size**: 
+  - Minimum 990MB (default for 64-bit systems: 5% disk space)
+
+### 6. Query Limitations
+| Operation                  | Limit                |
+|----------------------------|----------------------|
+| Result Set Size            | 32MB per query       |
+| Sort Memory                | 32MB (without index) |
+| Aggregation Pipeline Stages| 100 stages           |
+| Aggregation Memory         | 100MB per stage      |
+
+### 7. Connection Limits
+| Deployment Type       | Default Connection Limit |
+|-----------------------|---------------------------|
+| MongoDB Atlas         | 500 connections/server    |
+| Self-Managed Community| 16,000 connections        |
+| Self-Managed Enterprise| 125,000 connections       |
+
+### 8. Write Operations
+- **Atomicity**: Single document level
+- **Write Throughput**: ~100,000 ops/sec per shard
+- **Bulk Write Batch Size**: 100,000 operations
+
+### 9. Database/Collection Limits
+| Entity           | Limit                         |
+|------------------|-------------------------------|
+| Databases        | 40 (Atlas limit per project)  |
+| Collections      | 1000 per database (namespace) |
+| Namespace Length | 123 bytes (db.collection)     |
+
+### 10. Security Limits
+- **Authentication**:
+  - 16MB user name limit (LDAP)
+  - 250 roles per user
+- **X.509 Certificates**:
+  - 25 attributes per certificate
+
+### 11. MongoDB Atlas Specific
+- **Document Storage**: 512MB per document
+- **Free Tier**: 
+  - 512MB storage
+  - Shared RAM
+- **Backups**: 2 days retention (free tier)
+
+### Important Notes
+1. Most limits are configurable (except fundamental BSON/document limits)
+2. Workarounds exist for many limits (e.g., GridFS for large files)
+3. Monitor with `db.serverStatus()` and `currentOp`
