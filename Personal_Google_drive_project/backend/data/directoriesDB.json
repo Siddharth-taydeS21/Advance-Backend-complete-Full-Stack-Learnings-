@@ -5,13 +5,33 @@
         "userID": "0c6635c2-6825-4ce1-9f35-0d4b8862636f",
         "parentDirID": null,
         "files": [],
-        "directories": []
+        "directories": [
+            "7023636b-ecdd-468b-bf6b-ca486740a688"
+        ]
     },
     {
         "id": "1acbc64c-b53c-4248-a806-bb76cc20c116",
         "name": "root-prachi@gmail.com",
         "userID": "43095ff3-062c-4125-b0ca-53aa821bc1e6",
         "parentDirID": null,
+        "files": [],
+        "directories": [
+            "12b0203e-2cd0-400f-8581-c200ea630415"
+        ]
+    },
+    {
+        "id": "12b0203e-2cd0-400f-8581-c200ea630415",
+        "name": "prachi's folder",
+        "parentDirID": "1acbc64c-b53c-4248-a806-bb76cc20c116",
+        "userID": "43095ff3-062c-4125-b0ca-53aa821bc1e6",
+        "files": [],
+        "directories": []
+    },
+    {
+        "id": "7023636b-ecdd-468b-bf6b-ca486740a688",
+        "name": "sidd's folder",
+        "parentDirID": "580c8614-4d08-486c-afb8-fc3097055a1e",
+        "userID": "0c6635c2-6825-4ce1-9f35-0d4b8862636f",
         "files": [],
         "directories": []
     }

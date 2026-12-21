@@ -395,3 +395,9 @@ const data = await collection.find(
 1. Most limits are configurable (except fundamental BSON/document limits)
 2. Workarounds exist for many limits (e.g., GridFS for large files)
 3. Monitor with `db.serverStatus()` and `currentOp`
+
+## Lecture 29 - Mongodb setup in VFS App
+
+- Installed mongodb driver in backend directory, created a new `MongoClient` for our backend application.
+- Doing the DB connection in a separate file and in a `connectDB()` function. the `connectDB()` function returns the `db` object.
+- Connecting with the Database using `connectDB()` function and assigning the `db` object on `req.db` using a global middleware so every next route and route handler can assess and interact with the Database. 
