@@ -1,12 +1,11 @@
 import express from 'express';
 import { createWriteStream } from 'node:fs';
 import { rename } from 'node:fs/promises';
-import { rm, writeFile } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import path from 'node:path';
-import filesData from '../../data/filesDB.json' with {type: 'json'};
-import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
-import { STORAGE_DIR_PATH, FILES_DB_PATH, DIRECTORIES_DB_PATH } from '../config/path.js'
+import { STORAGE_DIR_PATH } from '../config/path.js'
 import ValidateIdMiddleware from '../middlewares/validateIdMiddleware.js';
+import { ObjectId } from 'mongodb';
 
 const filesRouter = express.Router();
 
@@ -16,25 +15,30 @@ filesRouter.param('id', ValidateIdMiddleware);
 
 // Create Feature
 filesRouter.post('{/:parentdirid}', async (req, res, next) => {
+    const db = req.db;
+
     // adding the file in storage dir
     const user = req.user;
     const filename = req.headers.filename;
+    const fileExtension = path.extname(filename)
 
     // if user is not authorized
-    const parentDirId = req.params.parentdirid || user.rootDirID;
-    if (parentDirId !== user.rootDirID) {
-        return res.status(401).json({ error: 'Unauthorized file upload Action..' })
+    const parentDirId = req.params.parentdirid || user.rootDirID.toString();
+    const parentDir = await db.collection('directories').findOne({_id: new ObjectId(parentDirId), userID: user._id})
+    if (!parentDir) {
+        return res.status(404).json({ error: 'Directory Not found!' })
     }
-    const fileExtension = path.extname(filename)
-    const id = crypto.randomUUID();
-    const newFilename = `${id}${fileExtension}`
+
+    // making the file entry in filesDB 
+    const {insertedId} = await db.collection('files').insertOne({
+        name: filename,
+        extension_name: fileExtension,
+        parentDirId,
+        userID: user._id,
+    })
+
+    const newFilename = `${insertedId.toString()}${fileExtension}`
     const writable = createWriteStream(`${STORAGE_DIR_PATH}/${newFilename}`);
-
-    // making the file entry in filesDB.json
-    filesData.push({ id, name: filename, extension_name: fileExtension, parentDirId })
-
-    // making the file entry in directoriesDB.json
-    directoriesData.find(dir => dir.id === parentDirId).files.push(id);
 
     writable.on('error', (err) => {
         console.log('Writable error:', err.message);
@@ -44,33 +48,30 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
 
     writable.on('finish', async () => {
         try {
-            await writeFile(`${FILES_DB_PATH}`, JSON.stringify(filesData))
-            await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
             return res.status(201).json({ message: 'File uploaded successfully!' });
         } catch (err) {
             next(err)
         }
     });
 
-    req.on('error', (err) => {
+    req.on('error', async (err) => {
         console.log('Connection Lost with the client')
+        await db.collection('files').deleteOne({_id: insertedId});
+        await rm(`${STORAGE_DIR_PATH}/${newFilename}`);
+        return res.status(400).json({ message: 'Could not Upload file!' });
     })
 })
 
 // Read Feature
 filesRouter.get('/:id', async (req, res, next) => {
+    const db = req.db;
+    const filesCollection = db.collection('files');
     const id = req.params.id;
     const user = req.user;
-    const filedata = filesData.find((file) => file.id === id);
+    const filedata = await filesCollection.findOne({_id: new ObjectId(id), userID: new ObjectId(user._id)});
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
-    // if user is not authorized
-    const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
-    if (fileParentDir.userID !== user.userID) {
-        return res.status(401).json({ error: 'Accessing unauthorized resource' })
-    }
-
-    const filePath = `${STORAGE_DIR_PATH}/${filedata.id}${filedata.extension_name}`
+    const filePath = `${STORAGE_DIR_PATH}/${filedata._id}${filedata.extension_name}`
     if (req.query.action === 'download') {
         res.download(filePath, filedata.name)
     }
@@ -87,31 +88,26 @@ filesRouter.get('/:id', async (req, res, next) => {
 
 // Update Feature
 // send a query - url?newName='value'
-filesRouter.patch('/:id', async (req, res) => {
+filesRouter.patch('/:id', async (req, res, next) => {
     // we are sending fileid in req.params and new filename in req.body;
     const user = req.user;
+    const db = req.db;
+    const filesCollection = db.collection('files');
     const id = req.params.id;
-    const filedata = filesData.find((file) => file.id === id);
-
-    // if user is not authorized
-    const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
-    if (fileParentDir.userID !== user.userID) {
-        return res.status(401).json({ error: 'Unauthorized file rename Action..' })
-    }
-
+    const filedata = await filesCollection.findOne({_id: new ObjectId(id), userID: new ObjectId(user._id)});
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
     const oldFileName = `${id}${filedata.extension_name}`
+    console.log('oldfile name:', oldFileName)
     const newFileExtension_name = path.extname(req.body.newFilename);
+    console.log('newFileExtension_name: ', newFileExtension_name)
     if (!newFileExtension_name) {
         return res.status(400).json({ error: 'Invalid file extension' })
     }
-    filedata.name = req.body.newFilename;
-    filedata.extension_name = newFileExtension_name;
-    const newFileName = `${id}${filedata.extension_name}`
+    const newFileName = `${id}${newFileExtension_name}`
     try {
+        await filesCollection.updateOne({_id: new ObjectId(id)}, {$set: {name: req.body.newFilename, extension_name: newFileExtension_name}})
         await rename(`${STORAGE_DIR_PATH}/${oldFileName}`, `${STORAGE_DIR_PATH}/${newFileName}`)
-        await writeFile(`${FILES_DB_PATH}`, JSON.stringify(filesData))
         return res.status(200).json({ message: 'File renamed successfully' });
     } catch (err) {
         next(err)
@@ -121,28 +117,19 @@ filesRouter.patch('/:id', async (req, res) => {
 // Delete feature
 filesRouter.delete('/:id', async (req, res, next) => {
     const user = req.user;
+    const db  = req.db;
+    const filesCollection = db.collection('files');
     const id = req.params.id;
-    const filedata = filesData.find((file) => file.id === id);
+    const filedata = await filesCollection.findOne({_id: new ObjectId(id), userID: new ObjectId(user._id)});;
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
-    // if user is not authorized
-    const fileParentDir = directoriesData.find((d) => d.id === filedata.parentDirId);
-    if (fileParentDir.userID !== user.userID) {
-        return res.status(401).json({ error: 'Unauthorized file delete Action..' })
-    }
-
-    const parentId = filedata.parentDirId;
     try {
-        await rm(`${STORAGE_DIR_PATH}/${filedata.id}${filedata.extension_name}`);
-        const newFileData = filesData.filter((file) => file.id !== id);
-        await writeFile(`${FILES_DB_PATH}`, JSON.stringify(newFileData))
+        await rm(`${STORAGE_DIR_PATH}/${filedata._id}${filedata.extension_name}`);
+        await filesCollection.deleteOne({_id: new ObjectId(id)})
 
-        const newDirData = directoriesData.find(dir => dir.id === parentId);
-        newDirData.files = newDirData.files.filter(fileid => fileid !== id);
-        await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
         return res.status(200).json({ message: 'File deleted successfully' })
     } catch (error) {
-        next(err)
+        next(error)
     }
 })
 

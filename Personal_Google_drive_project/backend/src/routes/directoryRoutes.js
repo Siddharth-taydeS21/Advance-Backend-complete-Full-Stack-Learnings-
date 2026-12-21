@@ -1,7 +1,6 @@
 import express from 'express';
 import { rm, writeFile } from 'node:fs/promises';
-import { Db, ObjectId } from 'mongodb'
-
+import { ObjectId } from 'mongodb'
 import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
 import filesData from '../../data/filesDB.json' with {type: 'json'};
 import { DIRECTORIES_DB_PATH, FILES_DB_PATH, STORAGE_DIR_PATH } from '../config/path.js';
@@ -45,6 +44,7 @@ DirectoryRouter.get('{/:id}', async (req, res, next) => {
     const user = req.user;
     const db = req.db;
     const dirsCollection = db.collection('directories');
+    const filesCollection = db.collection('files');
     const id = req.params.id || user.rootDirID.toString();
 
     try {
@@ -61,10 +61,8 @@ DirectoryRouter.get('{/:id}', async (req, res, next) => {
 
         const newDirData = { ...dirData };
         // find child directories logic;
-        const childDirs = (await dirsCollection.find({ parentDirID: id }, { projection: { name: 1 } }).toArray()).map(({ _id, name }) => ({ id: _id, name }))
-        newDirData.directories = childDirs;
-
-        newDirData.files = []; // find child files logic
+        newDirData.directories = (await dirsCollection.find({ parentDirID: id }, { projection: { name: 1 } }).toArray()).map(({ _id, name }) => ({ id: _id, name }))
+        newDirData.files = (await filesCollection.find({ parentDirId: id }, { projection: { name: 1 } }).toArray()).map(({ _id, name }) => ({ id: _id, name }))
         return res.status(200).json(newDirData);
     } catch (error) {
         next(error);

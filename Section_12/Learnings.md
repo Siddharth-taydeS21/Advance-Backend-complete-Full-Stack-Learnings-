@@ -411,8 +411,18 @@ const data = await collection.find(
 
 ## Lecture 31 - Database integrations in directory routes 
 - We were using directories' data from a JSON file to get, post, and update the data (the metadata about directories of users).
-- Replaced the logic of writing directories' metadata into physical JSON files with MongoDB queries. 
+- Replaced the logic of writing directories metadata into physical JSON files with MongoDB queries. 
 - Integrated MongoDB database and queries in:
 - directories GET route
 - directories POST route
 - directories PATCH route
+- 
+## Lecture 32 - Database integrations in files routes
+
+- We were using Files data form a `fileDb.json` file to get all files data to do CURD operations on the server and the UI.
+- - Replaced the logic of writing files metadata into physical JSON files with MongoDB queries. 
+- Integrated MongoDB database and queries in:
+- Files GET route
+- Files POST route
+- Files PATCH route
+- Files DELETE route
