@@ -1,43 +1,42 @@
 import express from 'express';
-import usersData from '../../data/usersDB.json' with {type: 'json'};
-import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
-import { DIRECTORIES_DB_PATH, USERS_DB_PATH } from '../config/path.js'
-import { writeFile } from 'node:fs/promises';
 import checkAuth from '../middlewares/auth.js';
 
 const userRouter = express.Router();
 
 // create user
 userRouter.post('/register', async (req, res, next) => {
-    // we can do input validation here
-    const {email, password, name} = req.body;
-
-    // validation is left
-
-    const userID = crypto.randomUUID();
-    const rootDirID = crypto.randomUUID();
-
-    usersData.push({
-        userID,
-        username: name,
-        email,
-        password,
-        rootDirID,
-    })
-
-    directoriesData.push({
-        id: rootDirID,
-        name: `root-${email}`,
-        userID,
-        parentDirID: null,
-        files: [],
-        directories: [],
-    })
-
+    const db = req.db;
+    const { email, password, name } = req.body;
     try {
-        await writeFile(`${USERS_DB_PATH}`, JSON.stringify(usersData));
-        await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData));
-        return res.status(201).json({message: 'User registered successfully'})
+        const dirCollection = db.collection('directories');
+        const usersCollection = db.collection('users');
+
+        // if user already exists
+        const foundUser = await usersCollection.findOne({ email });
+        if (foundUser) {
+            return res.status(409).json({
+                message: 'A user with this email already exists.'
+            })
+        } 
+
+        const createdDirectory = await dirCollection.insertOne({
+            name: `root-${email}`,
+            parentDirID: null,
+            files: [],
+            directories: [],
+        })
+        const rootDirID = createdDirectory.insertedId;
+
+        const createdUser = await usersCollection.insertOne({
+            username: name,
+            email,
+            password,
+            rootDirID,
+        })
+        const userID = createdUser.insertedId;
+
+        await dirCollection.updateOne({ _id: rootDirID }, { $set: { userID } })
+        return res.status(201).json({ message: 'User registered successfully' })
     } catch (err) {
         next(err);
     }
@@ -45,32 +44,36 @@ userRouter.post('/register', async (req, res, next) => {
 
 // user login
 userRouter.post('/login', async (req, res, next) => {
-    const {password, email} = req.body;
-    const user = usersData.find((user) => user.email === email);
+    const db = req.db;
+    const { password, email } = req.body;
+    const usersCollection = db.collection('users');
+
+    const user = await usersCollection.findOne({email, password});
 
     if (!user || user.password !== password) {
-        return res.status(404).json({error: 'Invalid credentials'})
+        return res.status(404).json({ error: 'Invalid credentials' })
     }
 
-    return res.cookie('uId', user.userID, {
+    return res.cookie('uId', user._id.toString(), {
         httpOnly: true,
-        secure: true, 
+        secure: true,
         sameSite: 'none',
         maxAge: 1000 * 60 * 60 * 24,
-    }).status(200).json({message: 'User loggedIn'})
+    }).status(200).json({ message: 'User loggedIn' })
 })
 
 // user verify
 userRouter.get('/', checkAuth, (req, res) => {
-  res.status(200).json({
-    name: req.user.name,
-    email: req.user.email,
-  })
+    res.status(200).json({
+        name: req.user.name,
+        email: req.user.email,
+    })
 })
 
+// user logout
 userRouter.post('/logout', (req, res) => {
-  res.clearCookie('uId')
-  res.status(204).end()
+    res.clearCookie('uId')
+    res.status(204).end()
 })
 
 export default userRouter
