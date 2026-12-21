@@ -21,9 +21,7 @@ userRouter.post('/register', async (req, res, next) => {
 
         const createdDirectory = await dirCollection.insertOne({
             name: `root-${email}`,
-            parentDirID: null,
-            files: [],
-            directories: [],
+            parentDirID: null
         })
         const rootDirID = createdDirectory.insertedId;
 

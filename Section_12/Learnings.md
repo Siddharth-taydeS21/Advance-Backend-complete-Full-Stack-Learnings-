@@ -401,3 +401,18 @@ const data = await collection.find(
 - Installed mongodb driver in backend directory, created a new `MongoClient` for our backend application.
 - Doing the DB connection in a separate file and in a `connectDB()` function. the `connectDB()` function returns the `db` object.
 - Connecting with the Database using `connectDB()` function and assigning the `db` object on `req.db` using a global middleware so every next route and route handler can assess and interact with the Database. 
+
+## Lecture 30 - Database integrations in user routes 
+- in previous logic, for checking the user is logged in or not, we were getting the user's id in `req.cookies`, and then we were finding the user in `usersData.json` file. 
+- Removed the code of finding the user in `usersData.json` file and integrated DB queries to search user in Database.
+- on `user/register` route we were getting the `username`, `email` and `password` from the `req.body` and adding a json object in `userData.json` and then similarly, we were creating a `rootDir` for the newly registered user in `dirsData.json` file. this all operations was manual node.js logic.
+- replaced that logic to insert newly registered user and its root directory metadata in the Database, in `users` and `directories` collections.
+- In `user/login` route, we were finding the user in `usersData.json` file, Removed the code of finding the user in `usersData.json` file and integrated DB queries to search user in Database.
+
+## Lecture 31 - Database integrations in directory routes 
+- We were using directories' data from a JSON file to get, post, and update the data (the metadata about directories of users).
+- Replaced the logic of writing directories' metadata into physical JSON files with MongoDB queries. 
+- Integrated MongoDB database and queries in:
+- directories GET route
+- directories POST route
+- directories PATCH route

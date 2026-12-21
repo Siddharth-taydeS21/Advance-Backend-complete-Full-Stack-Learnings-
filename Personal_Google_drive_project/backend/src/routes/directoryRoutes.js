@@ -1,5 +1,6 @@
 import express from 'express';
 import { rm, writeFile } from 'node:fs/promises';
+import { Db, ObjectId } from 'mongodb'
 
 import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
 import filesData from '../../data/filesDB.json' with {type: 'json'};
@@ -15,28 +16,24 @@ DirectoryRouter.param('id', ValidateIdMiddleware);
 // create directory 
 DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
     const user = req.user;
+    const db = req.db;
+    const dirsCollection = db.collection('directories');
     const name = req.headers.dirname;
-    const parentDirID = req.params.dirID || user.rootDirID;
+    const parentDirID = req.params.dirID || user.rootDirID.toString();
 
-    // if user is not authorized
-    const parentDir = directoriesData.find((dir) => dir.id === parentDirID);
-    if (parentDir.userID !== user.userID) {
-        return res.status(401).json({ error: 'Unauthorized directory access Action..' })
-    }
-
-    const id = crypto.randomUUID();
-    const neWDir = {
-        id,
-        name,
-        parentDirID,
-        userID: user.userID,
-        files: [],
-        directories: []
-    }
-    parentDir.directories.push(id);
-    directoriesData.push(neWDir)
     try {
-        await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
+        // if user is not authorized
+        const parentDir = await dirsCollection.findOne({ _id: new ObjectId(parentDirID) });
+        if (parentDir.userID.toString() !== user._id.toString()) {
+            return res.status(401).json({ error: 'Unauthorized directory access Action..' })
+        }
+
+        const neWDir = {
+            name,
+            parentDirID,
+            userID: user._id
+        }
+        await dirsCollection.insertOne(neWDir);
         return res.status(200).json({ message: 'Folder created successfully.' })
     } catch (err) {
         next(err)
@@ -44,59 +41,57 @@ DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
 })
 
 // read directory 
-DirectoryRouter.get('{/:id}', async (req, res) => {
-    // console.log('cookies: ', req.cookies)
-    const user = req.user; // prachi id
-    const { id } = req.params; // sidd dir id
-    let dirData = {};
-    if (!id) {
-        const userRootDir = directoriesData.find((dir) => dir.id === user.rootDirID)
-        dirData = { ...userRootDir };
-    } else {
-        dirData = { ...directoriesData.find((dir) => dir.id === id) };
+DirectoryRouter.get('{/:id}', async (req, res, next) => {
+    const user = req.user;
+    const db = req.db;
+    const dirsCollection = db.collection('directories');
+    const id = req.params.id || user.rootDirID.toString();
 
-        // if user is not authorized
-        if (dirData.userID !== user.userID) {
-            return res.status(404).json({ error: 'Unauthorized directory access Action..' })
+    try {
+        // if directory not exists
+        const dirData = await dirsCollection.findOne({ _id: new ObjectId(id) });
+        if (!dirData) {
+            return res.status(404).json({ message: 'Directory Not found' })
         }
+
+        // if user dose not own the directory   
+        if (dirData.userID.toString() !== user._id.toString()) {
+            return res.status(401).json({ message: 'Unauthorized directory access' })
+        }
+
+        const newDirData = { ...dirData };
+        // find child directories logic;
+        const childDirs = (await dirsCollection.find({ parentDirID: id }, { projection: { name: 1 } }).toArray()).map(({ _id, name }) => ({ id: _id, name }))
+        newDirData.directories = childDirs;
+
+        newDirData.files = []; // find child files logic
+        return res.status(200).json(newDirData);
+    } catch (error) {
+        next(error);
     }
 
-    if (Object.keys(dirData).length === 0) {
-        return res.status(404).json({ message: 'folder not found.' })
-    } else {
-        dirData.files = dirData.files.map((fileId) => {
-            return filesData.find(file => file.id === fileId)
-        })
-        dirData.directories = dirData.directories.map((dirId) => {
-            const dir = directoriesData.find(dir => dir.id === dirId);
-            if (!dir) {
-                return;
-            } else {
-                const { id, name } = dir;
-                return { id, name }
-            }
-        })
-        return res.status(200).json(dirData);
-    }
+
 })
 
 // update directory 
 DirectoryRouter.patch('/:dirID', async (req, res, next) => {
+    const db = req.db;
+    const dirsCollection = db.collection('directories');
     const user = req.user;
     const dirID = req.params.dirID;
     const { newDirName: newName } = req.body;
-    const dirData = directoriesData.find(dir => dir.id === dirID);
 
-    // if directory not found
-    if (!dirData) return res.status(404).json({ message: 'Directory not found' })
-
-    // if directory found but user is not authorized
-    if (dirData.userID !== user.userID) {
-        return res.status(401).json({ error: 'Unauthorized directory rename Action..' })
-    }
-    dirData.name = newName;
     try {
-        await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
+        // if directory not found
+        const dirData = await dirsCollection.findOne({ _id: new ObjectId(dirID) });
+        if (!dirData) return res.status(404).json({ message: 'Directory not found' })
+
+        // if directory found but user is not authorized
+        if (dirData.userID.toString() !== user._id.toString()) {
+            return res.status(401).json({ error: 'Unauthorized directory rename Action..' })
+        }
+        
+        await dirsCollection.updateOne({ _id: new ObjectId(dirID) }, { $set: { name: newName } })
         return res.status(200).json({ message: 'Folder renamed successfully.' })
     } catch (err) {
         next(err)
