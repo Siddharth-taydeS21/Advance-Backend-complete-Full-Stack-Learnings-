@@ -7,7 +7,7 @@ import ValidateIdMiddleware from '../middlewares/validateIdMiddleware.js';
 const DirectoryRouter = express.Router()
 
 // validation check for invalid id params
-DirectoryRouter.param('parentdirid', ValidateIdMiddleware);
+DirectoryRouter.param('dirID', ValidateIdMiddleware);
 DirectoryRouter.param('id', ValidateIdMiddleware);
 
 // create directory 

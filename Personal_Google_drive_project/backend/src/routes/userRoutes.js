@@ -1,5 +1,6 @@
 import express from 'express';
 import checkAuth from '../middlewares/auth.js';
+import { ObjectId } from 'mongodb';
 
 const userRouter = express.Router();
 
@@ -19,21 +20,23 @@ userRouter.post('/register', async (req, res, next) => {
             })
         } 
 
+        const userID = new ObjectId();
+
         const createdDirectory = await dirCollection.insertOne({
             name: `root-${email}`,
-            parentDirID: null
+            parentDirID: null,
+            userID, 
         })
         const rootDirID = createdDirectory.insertedId;
 
-        const createdUser = await usersCollection.insertOne({
+        await usersCollection.insertOne({
+            _id: userID,
             username: name,
             email,
             password,
             rootDirID,
         })
-        const userID = createdUser.insertedId;
 
-        await dirCollection.updateOne({ _id: rootDirID }, { $set: { userID } })
         return res.status(201).json({ message: 'User registered successfully' })
     } catch (err) {
         next(err);
