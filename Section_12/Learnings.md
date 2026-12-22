@@ -426,3 +426,19 @@ const data = await collection.find(
 - Files POST route
 - Files PATCH route
 - Files DELETE route
+
+## Lecture 33, 34 - Implementing Recursive directory Delete functionality in Directory Delete route
+
+- Learned about the `$in` operator in MongoDB to perform bulk operations on the MongoDB server data.
+- Implemented Recursive directory Delete functionality in `/directory` `DELETE` route. 
+  - **Rough Approach:-**
+    - Getting the directory from the `req.prams.dirID`;
+    - passing the dirID in a `removeChildItems(dirID)` function (Recursive nested contents delete util function).
+    - the `removeChildItems(dirID)` function will find the directory to delete first
+    - then it will compare the directory's `userID` filed with user's `userID` to validate: if the user belongs to that directory or not. if user is valid owner of the directory then go ahead; or return `401 unauthorized error`. 
+    - then `removeChildItems()` function will find all child files and child directories of that directory
+    - then it will add all file `ids` in to a global `filesToDelete` array;
+    - then it will add the directory's `ids` to another global `dirsToDelete` array
+    - and for the child directories for the directory, the function will call it self in its definition, and now it will pass all child directories's ids `removeChildItems(dirID)` function call, making it a recursion. 
+    - at the end of this function we have `filesToDelete` and `dirsToDelete` arrays with all ids of nested files and folders for final deleteMany operations. 
+    - finally performing bulk delete operation using `$in` operator to delete all child files and folders, including the parent directory itself. 

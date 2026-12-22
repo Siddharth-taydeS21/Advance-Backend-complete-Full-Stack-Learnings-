@@ -1,9 +1,7 @@
 import express from 'express';
-import { rm, writeFile } from 'node:fs/promises';
+import { rm} from 'node:fs/promises';
 import { ObjectId } from 'mongodb'
-import directoriesData from '../../data/directoriesDB.json' with {type: 'json'}
-import filesData from '../../data/filesDB.json' with {type: 'json'};
-import { DIRECTORIES_DB_PATH, FILES_DB_PATH, STORAGE_DIR_PATH } from '../config/path.js';
+import { STORAGE_DIR_PATH } from '../config/path.js';
 import ValidateIdMiddleware from '../middlewares/validateIdMiddleware.js';
 
 const DirectoryRouter = express.Router()
@@ -62,7 +60,7 @@ DirectoryRouter.get('{/:id}', async (req, res, next) => {
         const newDirData = { ...dirData };
         // find child directories logic;
         newDirData.directories = (await dirsCollection.find({ parentDirID: id }, { projection: { name: 1 } }).toArray()).map(({ _id, name }) => ({ id: _id, name }))
-        newDirData.files = (await filesCollection.find({ parentDirId: id }, { projection: { name: 1 } }).toArray()).map(({ _id, name }) => ({ id: _id, name }))
+        newDirData.files = (await filesCollection.find({ parentDirID: id }, { projection: { name: 1 } }).toArray()).map(({ _id, name }) => ({ id: _id, name }))
         return res.status(200).json(newDirData);
     } catch (error) {
         next(error);
@@ -88,7 +86,7 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
         if (dirData.userID.toString() !== user._id.toString()) {
             return res.status(401).json({ error: 'Unauthorized directory rename Action..' })
         }
-        
+
         await dirsCollection.updateOne({ _id: new ObjectId(dirID) }, { $set: { name: newName } })
         return res.status(200).json({ message: 'Folder renamed successfully.' })
     } catch (err) {
@@ -100,58 +98,47 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
 DirectoryRouter.delete('/:dirID', async (req, res, next) => {
     const user = req.user;
     const { dirID } = req.params;
-    const dirData = directoriesData.find(dir => dir.id === dirID);
-
-    if (!dirData) {
-        return res.status(404).json({ message: 'Directory not found' });
-    }
-
-    // if directory found but user is not authorized
-    if (dirData.userID !== user.userID) {
-        return res.status(401).json({ error: 'Unauthorized directory delete Action..' })
-    }
-
-    await removeChildItems(dirData);
+    const db = req.db;
+    const filesCollection = db.collection('files');
+    const dirsCollection = db.collection('directories');
 
     try {
-        await writeFile(`${DIRECTORIES_DB_PATH}`, JSON.stringify(directoriesData))
-        await writeFile(`${FILES_DB_PATH}`, JSON.stringify(filesData))
-        return res.status(200).json({ message: 'Folder deleted successfully.' })
-    } catch (err) {
-        next(err)
+        // user validation check  
+        const dirData = await dirsCollection.findOne({ _id: new ObjectId(dirID), userID: user._id });
+        if (!dirData) {
+            return res.status(404).json({ error: 'Directory Not found or You do not have access to it.' })
+        }
+        
+        // RECURSIVE DELETE FUNCTIONALITY
+        let filesToDelete = [];
+        let dirsToDelete = [];
+        async function removeChildItems(DirID) {
+            const childFiles = await filesCollection.find({ parentDirID: DirID }, {projection: { name: 1, extension_name: 1 }}).toArray()
+            const childDirs = await dirsCollection.find({ parentDirID: DirID }, { projection: { _id: 1 } }).toArray();
+
+            for await (const file of childFiles){
+                // collecting all child files for bulk delete
+                filesToDelete.push(file._id);
+                await rm(`${STORAGE_DIR_PATH}/${file._id}${file.extension_name}`);
+            }
+
+            for await (const dir of childDirs){
+                // collecting all child directories for bulk delete
+                dirsToDelete.push(dir._id);
+                await removeChildItems(dir._id.toString())
+            }
+        }
+        await removeChildItems(dirID);
+        
+        // Deleting all collected files and directories
+        dirsToDelete.push(new ObjectId(dirID)) // adding the current directory in to bulk delete array
+        await filesCollection.deleteMany({_id: {$in: filesToDelete}})
+        await dirsCollection.deleteMany({_id: {$in: dirsToDelete}})
+
+        return res.status(201).json({ message: 'Directory deleted successfully.' });
+    } catch (error) {
+        next(error)
     }
 })
-
-// RECURSIVE DELETE FUNCTIONALITY
-async function removeChildItems(dirData) {
-    for (const chidDirId of [...dirData.directories]) {
-        const childDirs = directoriesData.find(dir => dir.id === chidDirId);
-        await removeChildItems(childDirs);
-    }
-
-    // RECURSIVE FILE DELETION 
-    for (const chidFileId of [...dirData.files]) {
-        const childFileIndex = filesData.findIndex(file => file.id === chidFileId)
-        const childFile = filesData[childFileIndex];
-
-        // REMOVING FILE FROM PHYSICAL FILE STORAGE
-        await rm(`${STORAGE_DIR_PATH}/${childFile.id}${childFile.extension_name}`);
-        filesData.splice(childFileIndex, 1);
-    }
-
-    const parentDirID = dirData.parentDirID;
-    const parentDir = directoriesData.find(dir => dir.id === parentDirID);
-    const currentDirIndex = directoriesData.findIndex(dir => dir.id === dirData.id);
-
-    // REMOVING CURRENT DIR ENTRY FROM ITS PARENT DIR
-    if (parentDir) {
-        parentDir.directories = parentDir.directories.filter(dirID => dirID !== dirData.id)
-    }
-
-    // REMOVING CURRENT DIR ENTRY FROM DIRS DB
-    if (currentDirIndex !== -1) {
-        directoriesData.splice(currentDirIndex, 1);
-    }
-}
 
 export default DirectoryRouter;

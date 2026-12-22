@@ -23,8 +23,8 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     const fileExtension = path.extname(filename)
 
     // if user is not authorized
-    const parentDirId = req.params.parentdirid || user.rootDirID.toString();
-    const parentDir = await db.collection('directories').findOne({_id: new ObjectId(parentDirId), userID: user._id})
+    const parentDirID = req.params.parentdirid || user.rootDirID.toString();
+    const parentDir = await db.collection('directories').findOne({_id: new ObjectId(parentDirID), userID: user._id})
     if (!parentDir) {
         return res.status(404).json({ error: 'Directory Not found!' })
     }
@@ -33,7 +33,7 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     const {insertedId} = await db.collection('files').insertOne({
         name: filename,
         extension_name: fileExtension,
-        parentDirId,
+        parentDirID,
         userID: user._id,
     })
 
