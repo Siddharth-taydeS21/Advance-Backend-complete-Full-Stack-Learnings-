@@ -442,3 +442,52 @@ const data = await collection.find(
     - and for the child directories for the directory, the function will call it self in its definition, and now it will pass all child directories's ids `removeChildItems(dirID)` function call, making it a recursion. 
     - at the end of this function we have `filesToDelete` and `dirsToDelete` arrays with all ids of nested files and folders for final deleteMany operations. 
     - finally performing bulk delete operation using `$in` operator to delete all child files and folders, including the parent directory itself. 
+
+## Lecture 35, 36 -
+
+- **Enhanced the logic of the request params validator using `ObjectId.isValid()` functions** 
+- **Enhanced the logic of user registration and its root directory creation:**
+- We were making 3 DB calls in the user registration route:
+  - first for Creating a user and getting its user ID,
+  - second for Creating the user's root directory
+  - and third for Setting the user's user ID in to root directory for linking the user document and with root directory document
+
+- With the help of the `new ObjectId()` utility of MongoDB, we are just making two DB calls:
+  - first for For making user document using the created userID as user's id instead of generating a default userID by MongoDB, 
+  - second For creating the root directory of that user, using that same userID to link the user's document and the root directory document.
+
+## Lecture 37, 38 - Ordered Inserts in MongoDB 
+
+- While Inserting multiple documents in a Mongodb collection, if an error occurs while inserting a document such as duplicate or invalid content, the operation will be stopped from that document and the insert operations for next documents will be skipped after it. 
+
+To prevent this we can pass a config object: `{ordered: false}` with the documents to be inserted. it's true by default. by changing it to false, the insert operation will not stop on any occurred error and will insert next documents in the insert list. 
+
+- **syntax:**
+  ```javascript
+  const db = client.db('dbname');
+  const collection = db.collection('collectionName');
+
+  await collection.insertMany([
+    {name: 'userName', _id: 'abc'},
+    {name: 'userName', _id: 'duplicate id'}, // this will through an error, but next docs will be inserted
+    {name: 'userName', _id: 'abc'},
+  ], {ordered: false})
+  ```
+
+## Lecture 39, 40 - 
+
+- Learned about `upsert` in Mongodb: when we use `{upsert: true}` config object with a update operation, and if the document to be updated is not exists in the DB, then the `{upsert: true}` flag will create the document in the db and st he same time it will update it with new fields. 
+  - **Syntax:-**
+  ```javascript
+  db.collection.updateOne({name: 'userName', {$set: {age: 22}}}, {upsert: true});
+  ```
+
+- Learned about how to run DB commands in Node.js driver, and mongoshell using the methods `db.command() (method for Node.js driver)` and `db.runCommand() (method for mongoshell)`  
+- quickly gone through general DB commands, general collections commands, CURD operations on documents commands and got the overview of commands for advance database management operations such as : 
+  - commands for database indexing    
+  - commands for Sharding
+  - commands for Replication
+  - commands for Server performance & monitoring 
+  - commands for security and access control
+  - commands for logging and debugging  
+- collected all common commands for this all operations in a MD file to use as notes.    
