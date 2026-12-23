@@ -491,3 +491,42 @@ To prevent this we can pass a config object: `{ordered: false}` with the documen
   - commands for security and access control
   - commands for logging and debugging  
 - collected all common commands for this all operations in a MD file to use as notes.    
+
+## Lecture 41 - Operators in MongoDB 
+- Learned about other most common and most known MongoDB operators worth knowing as a backend developer. 
+- There are different kinds of MongoDB operators, such as `update operators`, `query operators`, and `aggregation operators`. 
+- Collected a list of the most common and must-know MongoDB operators with their short description in a Markdown file to use as notes in future.
+
+## Lecture 42, 43 - Schema and Schema validation in MongoDB.
+- Learned about what is a **Schema**: A schema is a strict structure of a document, we add in a database. 
+- Explored the concept of schema validation in MongoDB by going through the `Schema Analyze` and `Schema Validation` tabs of MongoDB Compass application. We can also visualize the schema of our documents in MongoDB using the MongoDB VS Code extension, by tapping on an individual document and tapping over its schema field.
+- We can visualize and analyze the types of each field inside a document using a VS Code extension and a MongoDB application.  
+   
+## Lecture 44 - Creating collections with validation enabled 
+- Learned about two different methods of creating an empty collection inside a database. 
+  - 1. using db.createCollection('collectionName') method
+  - 2. using db.command({create: 'collectionName'}) method (for mongodb nodejs driver)/db.runCommand({create: 'collectionName'}) method (for mongodb shell)
+  - **With these two different methods of creating an empty collection in a database, learned about how to enable schema validation for the same collections in both methods : -**
+  - **Syntax for Creating empty collections with schema validation enabled -**
+    ```javascript
+    // 1st using db.createCollection('collectionName') method 
+    await db.createCollection('users', {
+      validator: {
+        name: { $type: 'string' },
+        age: { $type: 'int', $gte: 18, $lte: 80 },
+        occupation: { $type: 'string' },
+        interests: { $type: 'array' },
+      }
+    });
+
+    // 2end using db.command({create: 'collectionName'}) method (for mongodb nodejs driver)
+    await db.command({
+      create: 'users',
+      validator: {
+        name: { $type: 'string' },
+        age: { $type: 'int', $gte: 18, $lte: 80 },
+        occupation: { $type: 'string' },
+        interests: { $type: 'array' },
+      }
+    })
+    ``` 
