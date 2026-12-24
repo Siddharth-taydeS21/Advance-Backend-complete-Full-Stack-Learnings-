@@ -588,3 +588,60 @@ To prevent this we can pass a config object: `{ordered: false}` with the documen
       }
     })
     ```
+
+## Lecture 46 - Validation actions and validation levels in MongoDB collections 
+- **Validation Actions -** 
+  There are two types of validation actions you can set for MongoDB collections:
+1. `validation action: Error`    
+   **What it do -**
+   When we set schema validation rules for our database collections, and if we try to insert invalid documents in collections, the validation action error will throw an error on invalid document inserts. It will print the error in the console/in the log file, and it will stop the next insertion operations. 
+2. `validation action: warning`   
+  **What it do -**
+  On validation action waring, if we try to insert invalid documents inside our database collection, this option will not throw any error in the console or stop the insertion operation either. It will write the error in the log file and continue the next insertion of documents whether they are valid or invalid.  
+
+- **Validation Levels -**
+  There are three types of validation levels we can set for a MongoDB collection.  
+1. `Validation level: strict (default)`   
+ In validation level strict, the database will compare every inserted document against the JSON schema validation rules. It will never allow us to update existing documents inside the database, and it will also never allow us to update any kind of document inside the database, whether it's valid or invalid document. 
+
+2. `Validation level: moderate`.    
+ In validation level moderate, the database will match the validation schema against every inserted document, and it will never allow us to update valid existing documents inside databases. But it will allow us to update previous (legacy) invalid documents inside our database. 
+  
+3. `Validation level: off`  
+ In validation level off, the databases will never compare the inserted document with the JSON schema we have set. And it will insert all kinds of documents in collections, whether they are valid or invalid. 
+
+- **Syntax to add validation levels and validation action configurations in JSON schema validations :-**
+```javascript
+    Node.js
+    
+    await db.command({
+      collMod: 'collectionName',
+      validator: {
+        $jsonSchema: {
+          // ... validation rules
+        }
+      },
+      validationAction: 'warn', // default 'error',
+      validationLevel: 'moderate', // other options - 'strict' (default), 'off'
+    })
+```
+
+## Lecture 47 - Querying invalid documents against json schema from a collection
+Unlike having a straightforward commands for querying multiple documents from a DB collection, we have commands like `db.find/findOne` or `collection.find/findOne`, MongoDB does not provide a straightforward command for querying documents from a collection which never satisfies the JSON schema validation rules. 
+
+For querying invalid documents from a collection, we can use a custom shell command and Node.js driver query - 
+- **Node.js driver Query -**
+```javascript
+node.js
+
+const schema = db.listCollections[0].options.validator;
+const invalidDocs = await collection.find({$nor: [schema]}).toArray();
+console.log(invalidDocs) // array of all invalid docs
+```
+
+```bash
+bash
+
+db.collectionName.find({$nor: [db.getCollectionInfos[0].options.validator]})
+// returns the array of all invalid docs
+```
