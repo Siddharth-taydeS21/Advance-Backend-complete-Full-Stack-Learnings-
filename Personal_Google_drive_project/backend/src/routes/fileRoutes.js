@@ -23,8 +23,8 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     const fileExtension = path.extname(filename)
 
     // if user is not authorized
-    const parentDirID = req.params.parentdirid || user.rootDirID.toString();
-    const parentDir = await db.collection('directories').findOne({_id: new ObjectId(parentDirID), userID: user._id})
+    const parentDirID = req.params.parentdirid ? new ObjectId(req.params.parentdirid) : user.rootDirID;
+    const parentDir = await db.collection('directories').findOne({_id: parentDirID, userID: user._id})
     if (!parentDir) {
         return res.status(404).json({ error: 'Directory Not found!' })
     }
@@ -66,9 +66,9 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
 filesRouter.get('/:id', async (req, res, next) => {
     const db = req.db;
     const filesCollection = db.collection('files');
-    const id = req.params.id;
+    const id = new ObjectId(req.params.id);
     const user = req.user;
-    const filedata = await filesCollection.findOne({_id: new ObjectId(id), userID: new ObjectId(user._id)});
+    const filedata = await filesCollection.findOne({_id: id, userID: user._id});
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
     const filePath = `${STORAGE_DIR_PATH}/${filedata._id}${filedata.extension_name}`
@@ -93,20 +93,18 @@ filesRouter.patch('/:id', async (req, res, next) => {
     const user = req.user;
     const db = req.db;
     const filesCollection = db.collection('files');
-    const id = req.params.id;
-    const filedata = await filesCollection.findOne({_id: new ObjectId(id), userID: new ObjectId(user._id)});
+    const id = new ObjectId(req.params.id);
+    const filedata = await filesCollection.findOne({_id: id, userID: user._id});
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
-    const oldFileName = `${id}${filedata.extension_name}`
-    console.log('oldfile name:', oldFileName)
+    const oldFileName = `${id.toString()}${filedata.extension_name}`
     const newFileExtension_name = path.extname(req.body.newFilename);
-    console.log('newFileExtension_name: ', newFileExtension_name)
     if (!newFileExtension_name) {
         return res.status(400).json({ error: 'Invalid file extension' })
     }
-    const newFileName = `${id}${newFileExtension_name}`
+    const newFileName = `${id.toString()}${newFileExtension_name}`
     try {
-        await filesCollection.updateOne({_id: new ObjectId(id)}, {$set: {name: req.body.newFilename, extension_name: newFileExtension_name}})
+        await filesCollection.updateOne({_id: id}, {$set: {name: req.body.newFilename, extension_name: newFileExtension_name}})
         await rename(`${STORAGE_DIR_PATH}/${oldFileName}`, `${STORAGE_DIR_PATH}/${newFileName}`)
         return res.status(200).json({ message: 'File renamed successfully' });
     } catch (err) {
@@ -119,13 +117,13 @@ filesRouter.delete('/:id', async (req, res, next) => {
     const user = req.user;
     const db  = req.db;
     const filesCollection = db.collection('files');
-    const id = req.params.id;
-    const filedata = await filesCollection.findOne({_id: new ObjectId(id), userID: new ObjectId(user._id)});;
+    const id = new ObjectId(req.params.id);
+    const filedata = await filesCollection.findOne({_id: id, userID: user._id});;
     if (!filedata) return res.status(404).json({ error: 'File or resource not found' })
 
     try {
         await rm(`${STORAGE_DIR_PATH}/${filedata._id}${filedata.extension_name}`);
-        await filesCollection.deleteOne({_id: new ObjectId(id)})
+        await filesCollection.deleteOne({_id: id})
 
         return res.status(200).json({ message: 'File deleted successfully' })
     } catch (error) {

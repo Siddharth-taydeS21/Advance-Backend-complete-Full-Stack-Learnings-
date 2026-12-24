@@ -5,7 +5,7 @@ import DirectoryRouter from './routes/directoryRoutes.js';
 import filesRouter from './routes/fileRoutes.js';
 import userRouter from './routes/userRoutes.js';
 import checkAuth from './middlewares/auth.js';
-import { connectDB } from './db.js';
+import { connectDB } from '../config/db.js';
 
 
 try {

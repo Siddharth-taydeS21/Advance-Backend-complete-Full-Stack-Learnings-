@@ -16,11 +16,11 @@ DirectoryRouter.post('{/:dirID}', async (req, res, next) => {
     const db = req.db;
     const dirsCollection = db.collection('directories');
     const name = req.headers.dirname;
-    const parentDirID = req.params.dirID || user.rootDirID.toString();
+    const parentDirID = req.params.dirID ? new ObjectId(req.params.dirID) : user.rootDirID;
 
     try {
         // if user is not authorized
-        const parentDir = await dirsCollection.findOne({ _id: new ObjectId(parentDirID) });
+        const parentDir = await dirsCollection.findOne({ _id: parentDirID });
         if (parentDir.userID.toString() !== user._id.toString()) {
             return res.status(401).json({ error: 'Unauthorized directory access Action..' })
         }
@@ -43,11 +43,12 @@ DirectoryRouter.get('{/:id}', async (req, res, next) => {
     const db = req.db;
     const dirsCollection = db.collection('directories');
     const filesCollection = db.collection('files');
-    const id = req.params.id || user.rootDirID.toString();
+    const id = req.params.id ? new ObjectId(req.params.id) : user.rootDirID;
 
     try {
         // if directory not exists
-        const dirData = await dirsCollection.findOne({ _id: new ObjectId(id) });
+        const dirData = await dirsCollection.findOne({ _id: id });
+        // console.log(dirData)
         if (!dirData) {
             return res.status(404).json({ message: 'Directory Not found' })
         }
@@ -74,12 +75,12 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
     const db = req.db;
     const dirsCollection = db.collection('directories');
     const user = req.user;
-    const dirID = req.params.dirID;
+    const dirID = new ObjectId(req.params.dirID);
     const { newDirName: newName } = req.body;
 
     try {
         // if directory not found
-        const dirData = await dirsCollection.findOne({ _id: new ObjectId(dirID) });
+        const dirData = await dirsCollection.findOne({ _id: dirID });
         if (!dirData) return res.status(404).json({ message: 'Directory not found' })
 
         // if directory found but user is not authorized
@@ -87,7 +88,7 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
             return res.status(401).json({ error: 'Unauthorized directory rename Action..' })
         }
 
-        await dirsCollection.updateOne({ _id: new ObjectId(dirID) }, { $set: { name: newName } })
+        await dirsCollection.updateOne({ _id: dirID }, { $set: { name: newName } })
         return res.status(200).json({ message: 'Folder renamed successfully.' })
     } catch (err) {
         next(err)
@@ -97,14 +98,14 @@ DirectoryRouter.patch('/:dirID', async (req, res, next) => {
 // delete directory 
 DirectoryRouter.delete('/:dirID', async (req, res, next) => {
     const user = req.user;
-    const { dirID } = req.params;
+    const dirID = new ObjectId(req.params.dirID);
     const db = req.db;
     const filesCollection = db.collection('files');
     const dirsCollection = db.collection('directories');
 
     try {
         // user validation check  
-        const dirData = await dirsCollection.findOne({ _id: new ObjectId(dirID), userID: user._id });
+        const dirData = await dirsCollection.findOne({ _id: dirID, userID: user._id });
         if (!dirData) {
             return res.status(404).json({ error: 'Directory Not found or You do not have access to it.' })
         }
@@ -131,7 +132,7 @@ DirectoryRouter.delete('/:dirID', async (req, res, next) => {
         await removeChildItems(dirID);
         
         // Deleting all collected files and directories
-        dirsToDelete.push(new ObjectId(dirID)) // adding the current directory in to bulk delete array
+        dirsToDelete.push(dirID) // adding the current directory in to bulk delete array
         await filesCollection.deleteMany({_id: {$in: filesToDelete}})
         await dirsCollection.deleteMany({_id: {$in: dirsToDelete}})
 
@@ -142,3 +143,4 @@ DirectoryRouter.delete('/:dirID', async (req, res, next) => {
 })
 
 export default DirectoryRouter;
+
