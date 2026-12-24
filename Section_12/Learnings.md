@@ -521,7 +521,7 @@ To prevent this we can pass a config object: `{ordered: false}` with the documen
 
     // 2end using db.command({create: 'collectionName'}) method (for mongodb nodejs driver)
     await db.command({
-      create: 'users',
+      collMod: 'users',
       validator: {
         name: { $type: 'string' },
         age: { $type: 'int', $gte: 18, $lte: 80 },
@@ -530,3 +530,61 @@ To prevent this we can pass a config object: `{ordered: false}` with the documen
       }
     })
     ``` 
+
+## Lecture 45 - Adding JSON Schema Validation
+- Learned about how to add JSON key JSON schema validation to MongoDB collections using three different methods:
+1. Using MongoDB Compass GUI
+2. Using mongo shell
+3. Using MongoDB Node.js Driver
+
+- **Using MongoDB Compass GUI :-**
+  Using MongoDB Compass GUI and its Validation tab, we can write custom JSON schema validation rules in the form of a JSON object.
+
+- **Using mongo shell :-**
+  For adding JSON schema validation in MongoDB shell, we can use the `db.runCommand`. In this method, we pass an object with fields called `collMod` and `validator`, and in the `validator` field, we can manually write or paste a custom JSON object for JSON schema validation.
+
+- **Using MongoDB Node.js Driver :**
+  For adding JSON schema validation using the Node.js driver, we can use the `db.command` method. The syntax is almost the same as the `db.runCommand` method in mongo shell, except the method names. 
+
+  **Syntax :**
+   ```bash
+    bash
+
+    test> db.runCommand({
+      collMod: 'users',
+      validator: {
+        $jsonSchema: {
+          required: ['_id', 'name', 'role', 'email', 'password'],
+          properties: {
+            _id: { bsonType: 'objectId' },
+            name: { bsonType: 'string' },
+            role: { bsonType: 'string' },
+            email: { bsonType: 'string' },
+            password: { bsonType: 'string' }
+          },
+          additionalProperties: false
+        }
+      }
+    })
+    ```
+
+    ```javascript
+    Node.js
+
+    await db.command({
+      collMod: 'users',
+      validator: {
+        $jsonSchema: {
+          required: ['_id', 'name', 'role', 'email', 'password'],
+          properties: {
+            _id: { bsonType: 'objectId' },
+            name: { bsonType: 'string' },
+            role: { bsonType: 'string' },
+            email: { bsonType: 'string' },
+            password: { bsonType: 'string' }
+          },
+          additionalProperties: false
+        }
+      }
+    })
+    ```
