@@ -652,3 +652,16 @@ db.collectionName.find({$nor: [db.getCollectionInfos[0].options.validator]})
 - used a dedicated `config` folder and `setup.js` file for writing schema validation code, and kept that folder out of `src` folder so that, the schema validation code could not run on every server restarts while development. 
 - added scheme validation for `users`, `directories` and `files` collections using `db.command()` method.
 - handled database specific errors on server side code, and client side code.
+
+## Lecture 50 - Transactions In Mongodb
+- Learned About Transactions in MongoDB.
+  
+**What is a Transaction? :-**   
+A **transaction** in a database is a sequence of write operations performed as a single unit of work. Transactions ensure **ACID (Atomicity, Consistency, Isolation, and Durability) properties**, which are essential for maintaining data integrity.
+
+### **How Transactions Work in Databases? :-**
+
+1. A transaction starts when an **INSERT, UPDATE, or DELETE** operation is initiated.
+2. All operations inside the transaction are executed.
+3. If all operations succeed, the transaction is **committed**.
+4. If any operation fails, the transaction is **rolled back**, and no changes are applied.
