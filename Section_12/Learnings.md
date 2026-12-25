@@ -665,3 +665,10 @@ A **transaction** in a database is a sequence of write operations performed as a
 2. All operations inside the transaction are executed.
 3. If all operations succeed, the transaction is **committed**.
 4. If any operation fails, the transaction is **rolled back**, and no changes are applied.
+
+## Lecture 51 -Implemented Transactions in our Storage App
+
+- In `/user/register` route, we were registering the user with creating his user Metadata entry in `users DB collection` and, creating his root directory Metadata entry in `directories DB collection`.
+- both write operations were running individually, if one of them failed and one succeeded to add the data in DB, we might end up with having inconsistent data in our DB. 
+- for solving that problem implemented Transactions and made the both write operations work as single unit of work, both successful write operations will add the data in the DB, if one of them failed, we'll roll back.
+- Implemented Transactions in `/register` route using `client.startSession()`, `session.startTransaction()`, `session.commitTransaction()` and `session.abortTransaction()` methods. 

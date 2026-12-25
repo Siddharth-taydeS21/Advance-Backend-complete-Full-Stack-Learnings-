@@ -1,6 +1,7 @@
 import express from 'express';
 import checkAuth from '../middlewares/auth.js';
 import { ObjectId } from 'mongodb';
+import { client } from '../../config/db.js';
 
 const userRouter = express.Router();
 
@@ -8,6 +9,7 @@ const userRouter = express.Router();
 userRouter.post('/register', async (req, res, next) => {
     const db = req.db;
     const { email, password, name } = req.body;
+    const session = client.startSession();
     try {
         const dirCollection = db.collection('directories');
         const usersCollection = db.collection('users');
@@ -18,31 +20,43 @@ userRouter.post('/register', async (req, res, next) => {
             return res.status(409).json({
                 message: 'A user with this email already exists.'
             })
-        } 
+        }
+
+        // initializing a transaction 
+        session.startTransaction();
 
         const userID = new ObjectId();
 
-        const createdDirectory = await dirCollection.insertOne({
-            name: `root-${email}`,
-            parentDirID: null,
-            userID, 
-        })
+        const createdDirectory = await dirCollection.insertOne(
+            {
+                name: `root-${email}`,
+                parentDirID: null,
+                userID,
+            },
+            { session }
+        )
         const rootDirID = createdDirectory.insertedId;
 
-        await usersCollection.insertOne({
-            _id: userID,
-            username: name,
-            email,
-            password,
-            rootDirID,
-        })
+        await usersCollection.insertOne(
+            {
+                _id: userID,
+                username: name,
+                email,
+                password,
+                rootDirID,
+            },
+            { session }
+        )
+        // on transaction successful
+        await session.commitTransaction()
 
         return res.status(201).json({ message: 'User registered successfully' })
     } catch (err) {
-        if(err.errorResponse.code === 121){
+        await session.abortTransaction();
+        if (err.errorResponse.code === 121) {
             console.dir(err)
-            return res.status(400).json({error: 'Error: Invalid Credentials, Please provide valid user information.'})
-        }else{
+            return res.status(400).json({ error: 'Error: Invalid Credentials, Please provide valid user information.' })
+        } else {
             next(err);
         }
     }
@@ -54,7 +68,7 @@ userRouter.post('/login', async (req, res, next) => {
     const { password, email } = req.body;
     const usersCollection = db.collection('users');
 
-    const user = await usersCollection.findOne({email, password});
+    const user = await usersCollection.findOne({ email, password });
 
     if (!user || user.password !== password) {
         return res.status(404).json({ error: 'Invalid credentials' })
