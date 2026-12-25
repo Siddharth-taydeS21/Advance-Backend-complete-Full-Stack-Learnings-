@@ -21,8 +21,8 @@ try {
     app.use(express.json())
     
     app.use((err, req, res, next) => {
-        res.status(err.statusCode  || 500).json({ 
-            message: 'Something went wrong'
+        return res.status(err.statusCode  || 500).json({ 
+            error : err.message ? err.message : 'Something went wrong',
         })
     })
 

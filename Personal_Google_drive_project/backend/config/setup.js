@@ -71,7 +71,7 @@ try {
                         ]
                     },
                     userID: {
-                        bsonType: 'object'
+                        bsonType: 'objectId'
                     }
                 },
                 additionalProperties: false

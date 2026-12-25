@@ -645,3 +645,10 @@ bash
 db.collectionName.find({$nor: [db.getCollectionInfos[0].options.validator]})
 // returns the array of all invalid docs
 ```
+
+## Lecture 48, 49 - Added JSON schema validation in Storage App project
+
+- Added JSON schema validations for our Virtual File System App project's Database collections. 
+- used a dedicated `config` folder and `setup.js` file for writing schema validation code, and kept that folder out of `src` folder so that, the schema validation code could not run on every server restarts while development. 
+- added scheme validation for `users`, `directories` and `files` collections using `db.command()` method.
+- handled database specific errors on server side code, and client side code.

@@ -47,8 +47,7 @@ const Register = () => {
         },
       });
 
-      const data = await response.text();
-      console.log(data)
+      const data = await response.json();
 
       if (data.error) {
         // Show error below the email field (e.g., "Email already exists")
@@ -77,7 +76,7 @@ const Register = () => {
             Name
           </label>
           <input
-            className="input"
+            className={`input ${serverError ? "input-error" : ""}`}
             type="text"
             id="name"
             name="name"
@@ -86,6 +85,8 @@ const Register = () => {
             placeholder="Enter your name"
             required
           />
+          {/* Absolutely-positioned error message below email field */}
+          {serverError && <span className="error-msg">{serverError}</span>}
         </div>
 
         {/* Email */}
