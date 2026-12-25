@@ -672,3 +672,11 @@ A **transaction** in a database is a sequence of write operations performed as a
 - both write operations were running individually, if one of them failed and one succeeded to add the data in DB, we might end up with having inconsistent data in our DB. 
 - for solving that problem implemented Transactions and made the both write operations work as single unit of work, both successful write operations will add the data in the DB, if one of them failed, we'll roll back.
 - Implemented Transactions in `/register` route using `client.startSession()`, `session.startTransaction()`, `session.commitTransaction()` and `session.abortTransaction()` methods. 
+
+## Lecture 52 - ACID properties of a Database Transaction
+
+ACID stands for **Atomicity, Consistency, Isolation and Durability**
+- Atomicity: a database transaction works as individual uint of work, it either completes fully or rolled back completely. 
+- Consistency: the Database should be in valid state, after a Completed transaction. maintaining the consistency in Data.
+- Isolation: Different Transactions should work independently, avoiding inferences and maintaining the correctness in Data.
+- Durability: after a successful transaction the Data should remain permanent, even in the case of system failures.
