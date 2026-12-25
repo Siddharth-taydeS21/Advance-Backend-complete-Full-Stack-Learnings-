@@ -680,3 +680,9 @@ ACID stands for **Atomicity, Consistency, Isolation and Durability**
 - Consistency: the Database should be in valid state, after a Completed transaction. maintaining the consistency in Data.
 - Isolation: Different Transactions should work independently, avoiding inferences and maintaining the correctness in Data.
 - Durability: after a successful transaction the Data should remain permanent, even in the case of system failures.
+
+## Lecture 53, 54 - 
+- Learned and explored about the major Differences between **Relational and Non-Relational Databases**, what are their advantages and disadvantages 
+- Collected an MD file of detailed comparison to use as Notes
+- Learned about the major Differences between **Referenced Documents and Embedded Documents**, what are their advantages and disadvantages, pros and cons. 
+- Collected an MD file of detailed comparison to use as Notes
