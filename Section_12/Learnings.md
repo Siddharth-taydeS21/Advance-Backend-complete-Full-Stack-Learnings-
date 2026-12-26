@@ -686,3 +686,37 @@ ACID stands for **Atomicity, Consistency, Isolation and Durability**
 - Collected an MD file of detailed comparison to use as Notes
 - Learned about the major Differences between **Referenced Documents and Embedded Documents**, what are their advantages and disadvantages, pros and cons. 
 - Collected an MD file of detailed comparison to use as Notes
+
+## Lecture 55 - Relations between documents
+- Learned and explored about Relations between documents such as:
+  - One to One (1:1)
+  - One to Many (1:M)
+  - Many to Many (M:N)
+- Learned them through different examples 
+- collected and MD file of detailed descriptions and examples
+
+## Lecture 56 - Backup and Restore using `mongodump` & `mongorestore`
+- First, installed MongoDB Command line tools using the official MongoDB Cli tools download link. 
+- When we download the MongoDB CLI tools using an MSI installer from their official website, all CLI tools and the EXE file get downloaded in this location - "C:/Program Files/MongoDB/Tools/<version>/bin/"
+- Added that path in system environment variables so we can use their executable file names to run them from terminals 
+
+- **Learned About how to : -**
+1. Backup a full database to a backup storage ✅
+2. backup a specific database form a running database server ✅
+3. backup a specific collection form a running database server ✅
+4. backup data in bson format ✅
+5. backup data as an archive file ✅ 
+6. backup data as an archive gzip file ✅ 
+7. Performed all these backup operations using `mongodump` and flags like `--host`, `--port`, `--db`, `--collection`, `--archive`, `--gzip`, and `--out`. 
+
+
+Restore - 
+1. use the data in a backup folder to restore it one a running database server ✅
+2. restore a specific database form a running database server ✅
+3. restore a specific collection form a running database ✅
+4. restore data which is in bson format ✅ 
+5. restore data which is in an archive file ✅
+6. restore data which is in an archive gzip file ✅
+7. Performed all these restore operations using `mongorestore` and flags like `--host`, `--port`, `--db`, `--collection`, `--archive`, `--gzip`, and `--dir`. 
+
+- Collected an MD file about detailed information on how to do different backup and restore operations and how to use different flags according to our requirements. 
