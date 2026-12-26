@@ -720,3 +720,12 @@ Restore -
 7. Performed all these restore operations using `mongorestore` and flags like `--host`, `--port`, `--db`, `--collection`, `--archive`, `--gzip`, and `--dir`. 
 
 - Collected an MD file about detailed information on how to do different backup and restore operations and how to use different flags according to our requirements. 
+
+## Lecture 57, 58 - MongoImport and MongoExport
+- Learned about how to use the `mongoexport` command to export data from a MongoDB database in JSON or CSV format using different flags like `--type`, `--jsonArray`, `--query` and `--fields`. 
+- Learned about how to use the `mongoimport` command to import data from JSON or CSV files using different flags like `--type`, `--jsonArray`, `--query` and `--fields`.
+- Collected an MD file with detailed information on how to use the `mongoexport` and `mongoimport` commands efficiently according to our requirements, with different examples.  
+  
+- Learned a completely different concept of **when to use MongoExport and when to use mongodump for backing up our database data**. 
+- Learned about disadvantages and advantages, pros and cons of `mongoexport` and `mongodump` for backing up our database data. 
+- Collected an MD file of a detailed comparison to use it in the future as notes. 
