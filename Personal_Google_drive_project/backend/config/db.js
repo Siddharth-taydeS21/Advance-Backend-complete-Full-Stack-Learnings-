@@ -1,6 +1,7 @@
 import { MongoClient } from 'mongodb';
 
-export const client = new MongoClient('mongodb://127.0.0.1:27017/storageApp');
+const CONNECTION_STRING = 'mongodb://developer:developer123@localhost:27017/storageApp';
+export const client = new MongoClient(CONNECTION_STRING);
 
 export async function connectDB() {
     await client.connect();

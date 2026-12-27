@@ -784,3 +784,12 @@ Restore -
   - `userAdminAnyDatabase`
   - `dbAdminAnyDatabase`
 - Collected an MD file on detailed information about Authentication and Authorization in MongoDB, to use it as notes in future
+
+## Lecture 60 - Enabled Authentication and Authorization in StorageApp MongoDB DataBase
+- using administrator terminal window created a security key for mongodb server login using command -   
+  `openssl rand -base64 756 > keyfile`
+- that command generated a hashed aky in Mongodb server location
+- added that keyfile path in `mongod.cfg` file just below the `security :` filed for enabling security authentication 
+- connected with the mongoDB server, and created an admin user with `root` role and developer user with `dbAdmin` and `readWrite` role, using `db.createUser()` method. 
+- connected with the mongoDB server using MongoDB Compass and created 2 connections, one for admin with admin's credentials and other for developer with developer's credentials. 
+- edited the MongoDB connection string in StorageApp's Node.js server, so that the server can connect as developer using developer's credentials in Connection string, for developing the project further.
