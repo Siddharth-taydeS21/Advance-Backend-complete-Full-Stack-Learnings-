@@ -25,18 +25,18 @@ ISAM (Indexed Sequential Access Method) is a legacy method to store data in phys
 
 ## Lecture 2 - Types of DataBases 
 
-| **Feature**                 | **Relational Databases**                           | **Non-Relational Databases**                             |
-|-----------------------------|---------------------------------------------------|---------------------------------------------------------|
-| **Data Structure**          | Organized into tables (rows and columns).         | Stores data in formats like key-value pairs, documents, graphs, or column-family stores. |
-| **Schema**                  | Fixed schema with predefined relationships.        | Flexible schema or schema-less; supports dynamic data structures. |
-| **Relationships**           | Uses primary and foreign keys to establish relationships. | Typically embeds related data within documents or links via references. |
-| **Query Language**          | SQL (Structured Query Language).                  | Varied; depends on the database (e.g., MongoDB Query Language, Cassandra Query Language). |
-| **Performance**             | Optimized for complex queries and transactions.    | Optimized for high-speed, large-scale, and distributed operations. |
-| **Examples**                | MySQL, PostgreSQL, Oracle, Microsoft SQL Server.   | MongoDB, DynamoDB, Cassandra, Redis, Couchbase.         |
-| **ACID Compliance**         | Fully ACID-compliant for transactions.             | Often eventual consistency (some support ACID at the expense of performance). |
-| **Flexibility**             | Rigid structure; changes to schema are complex.    | Highly flexible; adapts easily to changes in data structure. |
-| **Data Size Handling**      | Suitable for moderate to large datasets.           | Ideal for large-scale, distributed datasets.            |
-| **Indexing**                | Supports indexing for faster queries.              | Supports indexing but varies based on database type.    |
+| **Feature**            | **Relational Databases**                                  | **Non-Relational Databases**                                                              |
+| ---------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Data Structure**     | Organized into tables (rows and columns).                 | Stores data in formats like key-value pairs, documents, graphs, or column-family stores.  |
+| **Schema**             | Fixed schema with predefined relationships.               | Flexible schema or schema-less; supports dynamic data structures.                         |
+| **Relationships**      | Uses primary and foreign keys to establish relationships. | Typically embeds related data within documents or links via references.                   |
+| **Query Language**     | SQL (Structured Query Language).                          | Varied; depends on the database (e.g., MongoDB Query Language, Cassandra Query Language). |
+| **Performance**        | Optimized for complex queries and transactions.           | Optimized for high-speed, large-scale, and distributed operations.                        |
+| **Examples**           | MySQL, PostgreSQL, Oracle, Microsoft SQL Server.          | MongoDB, DynamoDB, Cassandra, Redis, Couchbase.                                           |
+| **ACID Compliance**    | Fully ACID-compliant for transactions.                    | Often eventual consistency (some support ACID at the expense of performance).             |
+| **Flexibility**        | Rigid structure; changes to schema are complex.           | Highly flexible; adapts easily to changes in data structure.                              |
+| **Data Size Handling** | Suitable for moderate to large datasets.                  | Ideal for large-scale, distributed datasets.                                              |
+| **Indexing**           | Supports indexing for faster queries.                     | Supports indexing but varies based on database type.                                      |
 
 ### 5 reasons to use MongoDB with Node.js - 
 
@@ -172,51 +172,51 @@ Inspected the database network calls, such as `TCP` and `Mongo` request, and the
  
 - **Chart of All DataTypes in MongoDB :**
 
-| **Data Type**       | **Description**                                         | **Example**                     |
-|----------------------|---------------------------------------------------------|---------------------------------------|
-| **ObjectId**         | A unique identifier for documents                      | `ObjectId()`                          |
-| **Number (Int32)**     | Stores integer values                                  | `NumberInt(42)`                       |
-| **Number (Int64) (Long)**    | Stores 64-bit integer values                           | `NumberLong("9223372036854775807")`   |
-| **Double**           | Stores floating-point numbers                          | `NumberDouble(3.14)`                  |
-| **Decimal128**       | Stores high-precision decimal values                   | `NumberDecimal("123.4567890123456789")` |
-| **String**           | Stores text data                                       | `"Hello, World!"`                     |
-| **Boolean**          | Stores true or false values                            | `true`, `false`                       |
-| **Date**             | Stores date and time values                            | `new Date()`                          |
-| **Array**            | Stores an array of values                              | `[1, 2, 3, "text"]`                   |
-| **Embedded Document (Object)**| Stores nested documents                                | `{ "key": "value" }`                  |
-| **Null**             | Represents a null value                                | `null`                                |
-| **Regular Expression** | Stores regex patterns                                | `/pattern/i`                          |
-| **Timestamp**        | Stores timestamp values                                | `Timestamp()`                         |
-| **Binary Data**      | Stores binary data, such as images or files            | `BinData(0, "data")`                  |
-| **Code**       | Stores JavaScript code                                 | `Code("function() { return 42; }")`   |
-| **Code (Scoped)** | Stores JavaScript code with a scope                 | `Code("function() { return x; }", {x: 42})` |
-| **Min Key**          | Represents the smallest possible value in BSON         | `MinKey()`                            |
-| **Max Key**          | Represents the largest possible value in BSON          | `MaxKey()`                            |
+| **Data Type**                  | **Description**                                | **Example**                                 |
+| ------------------------------ | ---------------------------------------------- | ------------------------------------------- |
+| **ObjectId**                   | A unique identifier for documents              | `ObjectId()`                                |
+| **Number (Int32)**             | Stores integer values                          | `NumberInt(42)`                             |
+| **Number (Int64) (Long)**      | Stores 64-bit integer values                   | `NumberLong("9223372036854775807")`         |
+| **Double**                     | Stores floating-point numbers                  | `NumberDouble(3.14)`                        |
+| **Decimal128**                 | Stores high-precision decimal values           | `NumberDecimal("123.4567890123456789")`     |
+| **String**                     | Stores text data                               | `"Hello, World!"`                           |
+| **Boolean**                    | Stores true or false values                    | `true`, `false`                             |
+| **Date**                       | Stores date and time values                    | `new Date()`                                |
+| **Array**                      | Stores an array of values                      | `[1, 2, 3, "text"]`                         |
+| **Embedded Document (Object)** | Stores nested documents                        | `{ "key": "value" }`                        |
+| **Null**                       | Represents a null value                        | `null`                                      |
+| **Regular Expression**         | Stores regex patterns                          | `/pattern/i`                                |
+| **Timestamp**                  | Stores timestamp values                        | `Timestamp()`                               |
+| **Binary Data**                | Stores binary data, such as images or files    | `BinData(0, "data")`                        |
+| **Code**                       | Stores JavaScript code                         | `Code("function() { return 42; }")`         |
+| **Code (Scoped)**              | Stores JavaScript code with a scope            | `Code("function() { return x; }", {x: 42})` |
+| **Min Key**                    | Represents the smallest possible value in BSON | `MinKey()`                                  |
+| **Max Key**                    | Represents the largest possible value in BSON  | `MaxKey()`                                  |
 
 - **Chart for BSON types of All DataTypes in MongoDB :**
   
-| **Type**             | **Alias**         | **Numeric Code** |
-|-----------------------|-------------------|------------------|
-| Double               | `double`         | 1                |
-| String               | `string`         | 2                |
-| Object               | `object`         | 3                |
-| Array                | `array`          | 4                |
-| Binary Data          | `binData`        | 5                |
-| Undefined (deprecated) | `undefined`     | 6                |
-| ObjectId             | `objectId`       | 7                |
-| Boolean              | `bool`           | 8                |
-| Date                 | `date`           | 9                |
-| Null                 | `null`           | 10               |
-| Regular Expression   | `regex`          | 11               |
-| JavaScript           | `javascript`     | 13               |
-| Symbol (deprecated)  | `symbol`         | 14               |
-| JavaScript (with scope) | `javascriptWithScope` | 15      |
-| 32-bit Integer       | `int`            | 16               |
-| Timestamp            | `timestamp`      | 17               |
-| 64-bit Integer       | `long`           | 18               |
-| Decimal128           | `decimal`        | 19               |
-| Min Key              | `minKey`         | -1               |
-| Max Key              | `maxKey`         | 127              |
+| **Type**                | **Alias**             | **Numeric Code** |
+| ----------------------- | --------------------- | ---------------- |
+| Double                  | `double`              | 1                |
+| String                  | `string`              | 2                |
+| Object                  | `object`              | 3                |
+| Array                   | `array`               | 4                |
+| Binary Data             | `binData`             | 5                |
+| Undefined (deprecated)  | `undefined`           | 6                |
+| ObjectId                | `objectId`            | 7                |
+| Boolean                 | `bool`                | 8                |
+| Date                    | `date`                | 9                |
+| Null                    | `null`                | 10               |
+| Regular Expression      | `regex`               | 11               |
+| JavaScript              | `javascript`          | 13               |
+| Symbol (deprecated)     | `symbol`              | 14               |
+| JavaScript (with scope) | `javascriptWithScope` | 15               |
+| 32-bit Integer          | `int`                 | 16               |
+| Timestamp               | `timestamp`           | 17               |
+| 64-bit Integer          | `long`                | 18               |
+| Decimal128              | `decimal`             | 19               |
+| Min Key                 | `minKey`              | -1               |
+| Max Key                 | `maxKey`              | 127              |
 
 - Learned about how to query data from the DB using its BSON type strings or BSON type Numeric codes using the `$type` operator . 
 - 
@@ -328,13 +328,13 @@ const data = await collection.find(
   - 64-bit IEEE 754 for doubles
 
 ### 3. Indexing Limits
-| Limit Type                     | Value               |
-|--------------------------------|---------------------|
-| Indexes per Collection         | 64                  |
-| Index Key Length               | 1024 bytes          |
-| Compound Index Fields          | 32 fields           |
-| Text Index Fields per Document | 1                   |
-| Sharded Cluster Index Key Size | 512 bytes           |
+| Limit Type                     | Value      |
+| ------------------------------ | ---------- |
+| Indexes per Collection         | 64         |
+| Index Key Length               | 1024 bytes |
+| Compound Index Fields          | 32 fields  |
+| Text Index Fields per Document | 1          |
+| Sharded Cluster Index Key Size | 512 bytes  |
 
 ### 4. Sharding Limits
 - **Shard Key**: 
@@ -351,19 +351,19 @@ const data = await collection.find(
   - Minimum 990MB (default for 64-bit systems: 5% disk space)
 
 ### 6. Query Limitations
-| Operation                  | Limit                |
-|----------------------------|----------------------|
-| Result Set Size            | 32MB per query       |
-| Sort Memory                | 32MB (without index) |
-| Aggregation Pipeline Stages| 100 stages           |
-| Aggregation Memory         | 100MB per stage      |
+| Operation                   | Limit                |
+| --------------------------- | -------------------- |
+| Result Set Size             | 32MB per query       |
+| Sort Memory                 | 32MB (without index) |
+| Aggregation Pipeline Stages | 100 stages           |
+| Aggregation Memory          | 100MB per stage      |
 
 ### 7. Connection Limits
-| Deployment Type       | Default Connection Limit |
-|-----------------------|---------------------------|
-| MongoDB Atlas         | 500 connections/server    |
-| Self-Managed Community| 16,000 connections        |
-| Self-Managed Enterprise| 125,000 connections       |
+| Deployment Type         | Default Connection Limit |
+| ----------------------- | ------------------------ |
+| MongoDB Atlas           | 500 connections/server   |
+| Self-Managed Community  | 16,000 connections       |
+| Self-Managed Enterprise | 125,000 connections      |
 
 ### 8. Write Operations
 - **Atomicity**: Single document level
@@ -372,7 +372,7 @@ const data = await collection.find(
 
 ### 9. Database/Collection Limits
 | Entity           | Limit                         |
-|------------------|-------------------------------|
+| ---------------- | ----------------------------- |
 | Databases        | 40 (Atlas limit per project)  |
 | Collections      | 1000 per database (namespace) |
 | Namespace Length | 123 bytes (db.collection)     |
@@ -729,3 +729,58 @@ Restore -
 - Learned a completely different concept of **when to use MongoExport and when to use mongodump for backing up our database data**. 
 - Learned about disadvantages and advantages, pros and cons of `mongoexport` and `mongodump` for backing up our database data. 
 - Collected an MD file of a detailed comparison to use it in the future as notes. 
+
+## Lecture 59 - Authentication and Authorization in MongoDB
+- Learned about so many things on how to do Authentication and Authorization in MongoDB
+- **Concepts Learned practically: -**
+  - starting a MongoDb server using authentication enabled using command `mongod --auth`
+  - connecting to MongoDb server by providing user authentications in command:   
+      `mongosh "mongodb://username:password@localhost:27017/authenticationDatabase"`    
+      `mongosh -u <username> -p <password> --authenticationDatabase <dbname>`
+  - creating a user in a database, and providing specific roles to that user using command -   
+      ```
+      db.createUser({
+        user: 'username',
+        pwd: 'password',
+        roles: [
+          {role: 'role-to-provide', db: 'db-to-provide-access'},
+          // another role
+        ]
+      })
+      ```  
+  - log in into an authenticated Database using command -    
+    `db.auth('username', 'password')` or `db.auth({user: 'username', pwd: 'password'})`
+  - Listing connected and created users using commands -   
+    - `db.getUsers()`
+    - `db.getUser('username')`
+    - `db.runCommand({connectionStatus: 1}).authInfo` 
+  - updating an existing user, its roles, databases access in a database using command -    
+    ```
+      db.updateUser(
+        'username'
+        {
+        roles: [
+          {role: 'role-to-provide', db: 'db-to-provide-access'},
+          // another role
+        ]
+        }
+      )
+      ``` 
+  - deleting a user   
+     `db.dropUser('username')`
+  - log out a user
+    `db.logout()`
+- Learned about common roles of database users such as: -
+  - `dbAdmin`
+  - `readWrite`
+  - `read`
+  - `userAdmin`
+  - `clusterAdmin`
+  - `clusterManger`
+  - `clusterMonitor`
+  - `hostManger`
+  - `readAnyDatabase`
+  - `readWriteAnyDatabase`
+  - `userAdminAnyDatabase`
+  - `dbAdminAnyDatabase`
+- Collected an MD file on detailed information about Authentication and Authorization in MongoDB, to use it as notes in future
