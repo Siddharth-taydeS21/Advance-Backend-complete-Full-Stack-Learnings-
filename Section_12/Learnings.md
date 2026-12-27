@@ -793,3 +793,17 @@ Restore -
 - connected with the mongoDB server, and created an admin user with `root` role and developer user with `dbAdmin` and `readWrite` role, using `db.createUser()` method. 
 - connected with the mongoDB server using MongoDB Compass and created 2 connections, one for admin with admin's credentials and other for developer with developer's credentials. 
 - edited the MongoDB connection string in StorageApp's Node.js server, so that the server can connect as developer using developer's credentials in Connection string, for developing the project further.
+
+## Lecture 61 - Deploying MongoDB: MongoDB setup on AWS EC2 instance
+- Using AWS and its free tier, launched a free AWS EC2 instance for deploying and setting up our MongoDB Database server for our Storage App.
+- Generated a hashed key pair for logging in and launched an AWS EC2 instance using an SSH client. 
+- Connected with the launched AWS EC2 instance using an SSH client with this command - 
+  `shh -i <SSH login key file path> <AWS EC2 instance Public URL>`  
+- After connecting the AWS EC2 instance and our local machine as an SSH client, done all these things - 
+  - Installed MongoDB server on an EC2 instance. 
+  - Started that MongoDB server as a service on an EC2 instance. 
+  - Installed `mongosh`, the MongoDB shell client for connecting with the MongoDB server. 
+  - Installed MongoDB command-line tools such as `mongodump`, `mongorestore`, `mongoimport`, and `mongoexport` for database migrations from our local machine to a public AWS EC2 server. 
+- Edited the `mongodb.conf` file (which falls in the MongoDB installation location), and its `net: binIp:` filed to allow traffic from anywhere (0.0.0.0).
+- Added an inbound security group traffic rule in an AWS EC2 server instance to allow public access to the server from anywhere in the world.
+- Grabbed the public IP address of the running AWS EC2 instance and connected with its MongoDB server using the MongoDB Compass GUI client installed on my local machine.  
