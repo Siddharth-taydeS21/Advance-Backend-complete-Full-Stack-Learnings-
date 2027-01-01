@@ -1,7 +1,7 @@
 import { MongoClient } from "mongodb";
 
 export const client = new MongoClient(
-  "mongodb://admin:admin@localhost:27017/todoApps?authSource=admin"
+  "mongodb://admin:admin123@localhost:27017/todoApp?authSource=admin"
 );
 
 export async function connectDB() {
