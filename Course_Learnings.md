@@ -33,3 +33,6 @@
 
 ## Section 12: Databases with MongoDB
 * [Section 12 Learnings Index](https://github.com/Siddharth-taydeS21/Advance-Backend-complete-Full-Stack-Learnings-/blob/main/Section_12/Learnings.md)
+
+## Section 13: MVC Architecture with Mongoose
+* [Section 13 Learnings Index](https://github.com/Siddharth-taydeS21/Advance-Backend-complete-Full-Stack-Learnings-/blob/main/Section_13/Learnings.md)
