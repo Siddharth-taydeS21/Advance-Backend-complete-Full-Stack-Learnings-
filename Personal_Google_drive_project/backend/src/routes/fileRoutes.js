@@ -41,7 +41,7 @@ filesRouter.post('{/:parentdirid}', async (req, res, next) => {
     const writable = createWriteStream(`${STORAGE_DIR_PATH}/${newFilename}`);
 
     writable.on('error', (err) => {
-        console.log('Writable error:', err.message);
+        return res.status(500).json({ error: 'Could not Upload file!', reason: err.message});
     });
 
     req.pipe(writable);

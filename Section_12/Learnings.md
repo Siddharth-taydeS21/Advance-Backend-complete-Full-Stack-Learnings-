@@ -807,3 +807,17 @@ Restore -
 - Edited the `mongodb.conf` file (which falls in the MongoDB installation location), and its `net: binIp:` filed to allow traffic from anywhere (0.0.0.0).
 - Added an inbound security group traffic rule in an AWS EC2 server instance to allow public access to the server from anywhere in the world.
 - Grabbed the public IP address of the running AWS EC2 instance and connected with its MongoDB server using the MongoDB Compass GUI client installed on my local machine.  
+
+## Lecture 62 - Deploying MongoDB: Deploying Local MongoDB server Instance on AWS server
+- backed up the application Data on local machine as archive gzip file using `mongodump` command and flags like `--archive=<folder path>`, and `--gzip`.
+- made changes in mongodb.config file on AWS server's mongodb instance to enable replication and authentication on the database. 
+
+  **Replication:**
+  - added the `replication` filed and `replica_set_name=<replica-set-name>` to enable replication on the database.
+  - initiated the replication of the database by calling `rs.status()` and `rs.initiate()` methods.
+  - added the name of replica set in Connection strings of mongodb compass GUI and application's Node.js serve to test the database. 
+
+  **Authentication:** 
+  - generated a hashed keyfile to give in mongodb configuration file, in security filed.
+  - changes the permissions of the file using `chown` and `chmod` commands.
+  - set the path of the keyfile in in mongodb configuration file, in `security: keyFile` file
