@@ -821,3 +821,14 @@ Restore -
   - generated a hashed keyfile to give in mongodb configuration file, in security filed.
   - changes the permissions of the file using `chown` and `chmod` commands.
   - set the path of the keyfile in in mongodb configuration file, in `security: keyFile` file
+
+
+## Lecture 63, 64 - 
+- Explored **MongoDB Atlas :**
+  - created a free cluster 
+  - connected with it using connections strings and explored some other options 
+  - learned about how MongoDB Atlas manages server setup, replications, sharding, backup and restore, scaling and security behind the scene
+  - MongoDB Atlas is an example of Managed Databases 
+- **Managed Vs Self managed DataBases**
+  - Learned and explored the major difference between Managed and Self managed DataBases, what are their advantages and disadvantages. when to use which options for out application
+  - Collected an MD file on detailed information about Managed and Self managed DataBases, to use it as notes in future.
